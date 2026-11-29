@@ -60,7 +60,8 @@ next.config.ts        Rewrite /api, /sanctum, /docs, /storage → Laravel (BACKE
 - `/checkout?car=&pickup_at=&return_at=` (wajib login; tamu ke `/masuk?next=…` lalu kembali dengan query yang sama). Pilihan juga disimpan di `sessionStorage` saat "Pesan Sekarang" ditekan dan dipulihkan bila query hilang.
 - Form penyewa terisi dari profil (bisa diubah), persetujuan S&K + GPS, ringkasan sticky (≥ 1024 px; di ponsel di atas form, tombol di bar bawah), stepper. Harga & `price_token` dari `/availability`.
 - Satu `Idempotency-Key` per percobaan (tetap saat nilai sama dikirim ulang, baru bila nilai/harga berubah). 409 `price_changed` → dialog harga baru; 409 `car_unavailable` → dialog + 3 mobil serupa; 422 → pesan di field; batas pemesanan & akun diblokir → peringatan.
-- `/pemesanan/[kode]/bayar`: kode, status, rekening simulasi (salin), hitung mundur batas bayar, label simulasi. Unggah bukti menyusul.
+- `/pemesanan/[kode]/bayar`: per status pemesanan — menunggu pembayaran (banner simulasi, hitung mundur, rekening & jumlah dengan tombol salin, alasan penolakan terakhir + sisa kesempatan, unggah bukti lewat `FileDropzone` dengan cek tipe/ukuran di klien), menunggu verifikasi (tautan unduh bukti sendiri), kedaluwarsa ("Cari mobil lagi"), status lain sebagai teks. Saat hitung mundur habis, pemesanan dimuat ulang (server mengubahnya menjadi kedaluwarsa).
+- E2E `tests/e2e/payment.spec.ts` mendaftarkan pelanggan fiktif, memesan tanggal acak, lalu mengunggah PNG.
 - E2E `tests/e2e/checkout.spec.ts` mendaftarkan pelanggan fiktif baru dan meninggalkan satu pemesanan `pending_payment` pada tanggal acak di database lokal.
 
 ## Halaman informasi

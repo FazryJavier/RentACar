@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PaymentStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An uploaded (simulated) bank-transfer proof for a booking.
+ *
+ * @property int $id
+ * @property int $booking_id
+ * @property int $attempt_no
+ * @property int $amount
+ * @property string $proof_path
+ * @property string $proof_mime
+ * @property int $proof_size
+ * @property PaymentStatus $status
+ * @property CarbonImmutable|null $reviewed_at
+ * @property string|null $reject_reason
+ * @property CarbonImmutable $created_at
  */
 class Payment extends Model
 {

@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Models\Concerns\BranchScoped;
 use Carbon\CarbonImmutable;
 use Database\Factories\BookingFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $terms_accepted_at
  * @property-read Car $car
  * @property-read Branch $branch
+ * @property-read Collection<int, Payment> $payments
  * @property CarbonImmutable $blocked_until
  * @property CarbonImmutable|null $payment_deadline
  * @property string|null $status_reason

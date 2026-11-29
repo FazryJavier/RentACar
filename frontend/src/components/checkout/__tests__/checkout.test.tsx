@@ -26,6 +26,7 @@ const QUERY = new URLSearchParams({
 const booking: MyBooking = {
   code: "RAC-261201-K7QX",
   status: "pending_payment",
+  status_reason: null,
   payment_deadline: "2026-12-01T03:00:00Z",
   car: { slug: detail.slug, name: detail.name, thumbnail: null },
   branch: { slug: detail.branch.slug, name: detail.branch.name },
@@ -34,6 +35,9 @@ const booking: MyBooking = {
   price,
   renter: { name: "Budi Santoso", phone: "6281234567890", license_number_masked: "••••••••9012" },
   notes: null,
+  payments: [],
+  max_attempts: 3,
+  attempts_left: 3,
   payment_instructions: {
     bank: "Bank Demo",
     account_number: "1234567890",
@@ -343,7 +347,7 @@ describe("payment page", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /Pembayaran RAC-261201-K7QX/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Simulasi — tidak ada uang sungguhan")).toBeInTheDocument();
+    expect(screen.getByText("Simulasi — jangan transfer uang sungguhan")).toBeInTheDocument();
     expect(screen.getByText("1234567890")).toBeInTheDocument();
     expect(screen.getAllByText("Rp2.400.000").length).toBeGreaterThan(0);
     expect(screen.getByText(/Bayar sebelum/)).toHaveTextContent("WIB");
