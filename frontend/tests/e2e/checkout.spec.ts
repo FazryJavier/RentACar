@@ -52,7 +52,7 @@ test("guest books a car through login detour and lands on the payment page", asy
 
   await page.goto(`/armada/${car.slug}?${query}`);
   const card = page.getByRole("complementary", { name: "Pesan mobil" });
-  await expect(card.getByText(/^Tersedia$/)).toBeVisible();
+  await expect(card.getByText(/^Tersedia$/)).toBeVisible({ timeout: 30_000 });
   await card.getByRole("link", { name: "Pesan Sekarang" }).click();
 
   // Guests go to the login page with the checkout (and its query) as `next`.
@@ -71,8 +71,12 @@ test("guest books a car through login detour and lands on the payment page", asy
   // Back on the checkout with the same car and dates, renter data from the profile.
   await expect(page).toHaveURL(
     (url) => url.pathname === "/checkout" && url.searchParams.get("car") === car.slug,
+    { timeout: 30_000 },
   );
-  await expect(page.getByRole("heading", { level: 1, name: "Data penyewa" })).toBeVisible();
+  // The first visit compiles the checkout route on a fresh dev server: allow time.
+  await expect(page.getByRole("heading", { level: 1, name: "Data penyewa" })).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page.getByLabel(/Nama penyewa/)).toHaveValue("Pelanggan Checkout");
   await expect(page.getByText("Total").first()).toBeVisible();
 
@@ -85,7 +89,7 @@ test("guest books a car through login detour and lands on the payment page", asy
 
   await expect(page).toHaveURL(/\/pemesanan\/RAC-\d{6}-[A-Z0-9]{4}\/bayar$/, { timeout: 30_000 });
   await expect(page.getByRole("heading", { level: 1, name: /Pembayaran RAC-/ })).toBeVisible();
-  await expect(page.getByText("Simulasi — tidak ada uang sungguhan")).toBeVisible();
+  await expect(page.getByText("Simulasi — jangan transfer uang sungguhan")).toBeVisible();
   await expect(page.getByText("Transfer ke rekening (fiktif)")).toBeVisible();
 });
 

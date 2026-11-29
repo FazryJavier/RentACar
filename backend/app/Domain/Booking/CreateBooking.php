@@ -34,6 +34,7 @@ final class CreateBooking
         private readonly BookingSettings $settings,
         private readonly BookingCodeGenerator $codes,
         private readonly IdempotencyStore $idempotency,
+        private readonly ExpireOverdueBookings $expiry,
     ) {}
 
     /**
@@ -84,7 +85,9 @@ final class CreateBooking
             ?? throw ApiValidationException::single('branch', 'invalid', 'Cabang tidak ditemukan');
         $window = $this->windows->validate(['pickup_at' => $input->pickupAt, 'return_at' => $input->returnAt], $branch);
 
-        $this->expireOverdue($car);
+        // Unpaid bookings past their deadline no longer hold the schedule, but the exclusion
+        // constraint still sees them until they are marked expired.
+        $this->expiry->forCar($car);
 
         if ($this->availability->reason($car, $branch, $window) !== null) {
             throw BookingError::carUnavailable();
@@ -140,36 +143,6 @@ final class CreateBooking
         $this->idempotency->remember($customer, $key, $hash, $booking);
 
         return $booking;
-    }
-
-    /**
-     * Unpaid bookings of this car past their deadline no longer hold the schedule, but the
-     * exclusion constraint still sees them until they are marked expired.
-     */
-    private function expireOverdue(Car $car): void
-    {
-        $overdue = Booking::query()
-            ->where('car_id', $car->id)
-            ->where('status', BookingStatus::PendingPayment->value)
-            ->where('payment_deadline', '<=', now())
-            ->get();
-
-        foreach ($overdue as $booking) {
-            $booking->forceFill([
-                'status' => BookingStatus::Expired,
-                'status_reason' => 'Batas waktu pembayaran terlewat.',
-                'version' => $booking->version + 1,
-            ])->save();
-
-            BookingStatusHistory::query()->create([
-                'booking_id' => $booking->id,
-                'from_status' => BookingStatus::PendingPayment,
-                'to_status' => BookingStatus::Expired,
-                'actor_type' => ActorType::System,
-                'actor_id' => null,
-                'reason' => 'Batas waktu pembayaran terlewat.',
-            ]);
-        }
     }
 
     private function openBookings(Customer $customer): int

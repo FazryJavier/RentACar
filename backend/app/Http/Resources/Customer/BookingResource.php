@@ -3,18 +3,23 @@
 namespace App\Http\Resources\Customer;
 
 use App\Domain\Booking\PaymentInstructions;
+use App\Domain\Booking\SubmitPaymentProof;
 use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
 use App\Http\Resources\Public\PublicCarPresenter;
 use App\Models\Booking;
 use App\Models\CarPhoto;
+use App\Models\Payment;
 
-/** A booking as its owner sees it: no internal ids, license number masked. */
+/** A booking as its owner sees it: no internal ids or file paths, license number masked. */
 final class BookingResource
 {
     /** @return array<string, mixed> */
     public static function make(Booking $booking): array
     {
-        $booking->loadMissing(['car.brand', 'car.photos', 'branch']);
+        $booking->loadMissing(['car.brand', 'car.photos', 'branch', 'payments']);
+        $payments = $booking->payments->sortBy('attempt_no')->values();
+        $rejected = $payments->where('status', PaymentStatus::Rejected)->count();
         $car = $booking->car;
         $photo = $car->photos->first(fn (CarPhoto $photo): bool => $photo->isProcessed());
         $pending = $booking->status === BookingStatus::PendingPayment;
@@ -22,6 +27,7 @@ final class BookingResource
         return [
             'code' => $booking->code,
             'status' => $booking->status->value,
+            'status_reason' => $booking->status_reason,
             'payment_deadline' => $booking->payment_deadline?->toIso8601ZuluString(),
             'car' => [
                 'slug' => $car->slug,
@@ -44,6 +50,16 @@ final class BookingResource
                 'license_number_masked' => self::mask($booking->renter_license_number),
             ],
             'notes' => $booking->notes,
+            'payments' => $payments->map(fn (Payment $payment): array => [
+                'attempt_no' => $payment->attempt_no,
+                'status' => $payment->status->value,
+                'uploaded_at' => $payment->created_at->toIso8601ZuluString(),
+                'reviewed_at' => $payment->reviewed_at?->toIso8601ZuluString(),
+                'reject_reason' => $payment->reject_reason,
+                'proof_mime' => $payment->proof_mime,
+            ])->all(),
+            'max_attempts' => SubmitPaymentProof::MAX_ATTEMPTS,
+            'attempts_left' => max(0, SubmitPaymentProof::MAX_ATTEMPTS - $rejected),
             'payment_instructions' => $pending ? [
                 ...app(PaymentInstructions::class)->account(),
                 'amount' => $booking->total_amount,
