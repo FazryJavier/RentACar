@@ -19,7 +19,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property int $car_id
  * @property BookingStatus $status
+ * @property int $customer_id
+ * @property int $branch_id
  * @property CarbonImmutable $pickup_at
+ * @property CarbonImmutable $return_at
+ * @property int $rental_days
+ * @property int $daily_price
+ * @property int $deposit
+ * @property int $rental_subtotal
+ * @property int $total_amount
+ * @property string $renter_name
+ * @property string $renter_phone
+ * @property string $renter_license_number
+ * @property string|null $notes
+ * @property CarbonImmutable $terms_accepted_at
+ * @property-read Car $car
+ * @property-read Branch $branch
  * @property CarbonImmutable $blocked_until
  * @property CarbonImmutable|null $payment_deadline
  * @property string|null $status_reason

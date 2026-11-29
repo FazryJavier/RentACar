@@ -26,7 +26,7 @@ final class PublicSettings
     public function values(): array
     {
         $stored = Setting::query()
-            ->whereIn('key', ['booking.payment_window_minutes', 'gps.retention_days', 'content.terms_markdown'])
+            ->whereIn('key', ['gps.retention_days', 'content.terms_markdown'])
             ->pluck('value', 'key')
             ->all();
         $values = [...SettingsSeeder::defaults(), ...$stored];
@@ -37,7 +37,7 @@ final class PublicSettings
                 'max_days' => $this->booking->maxDays(),
                 'min_lead_minutes' => $this->booking->minLeadMinutes(),
                 'max_advance_days' => $this->booking->maxAdvanceDays(),
-                'payment_window_minutes' => self::clamp($values['booking.payment_window_minutes'], 5, 24 * 60, 120),
+                'payment_window_minutes' => $this->booking->paymentWindowMinutes(),
             ],
             'gps' => [
                 'retention_days' => self::clamp($values['gps.retention_days'], 1, 365, 90),

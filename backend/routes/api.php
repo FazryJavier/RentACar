@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Customer\BookingController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\Public\PublicCarController;
@@ -76,6 +77,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/', [MeController::class, 'show'])->name('show');
             Route::patch('/', [MeController::class, 'update'])->name('update');
             Route::put('password', [MeController::class, 'password'])->name('password');
+            Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:booking-create')->name('bookings.store');
+            Route::get('bookings/{code}', [BookingController::class, 'show'])->where('code', BookingController::CODE_PATTERN)->name('bookings.show');
         });
 
     // Admin panel (guard `admin`). Super Admin-only modules add `admin.role:super_admin`.
