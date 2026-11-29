@@ -55,6 +55,14 @@ next.config.ts        Rewrite /api, /sanctum, /docs, /storage → Laravel (BACKE
 - **Animasi:** `Reveal` hanya menyembunyikan konten yang masih di bawah layar setelah hidrasi (HTML server selalu terlihat); reduced motion = tanpa gerak.
 - E2E `tests/e2e/home.spec.ts` butuh backend + seed (cabang, kategori).
 
+## Checkout & pembayaran
+
+- `/checkout?car=&pickup_at=&return_at=` (wajib login; tamu ke `/masuk?next=…` lalu kembali dengan query yang sama). Pilihan juga disimpan di `sessionStorage` saat "Pesan Sekarang" ditekan dan dipulihkan bila query hilang.
+- Form penyewa terisi dari profil (bisa diubah), persetujuan S&K + GPS, ringkasan sticky (≥ 1024 px; di ponsel di atas form, tombol di bar bawah), stepper. Harga & `price_token` dari `/availability`.
+- Satu `Idempotency-Key` per percobaan (tetap saat nilai sama dikirim ulang, baru bila nilai/harga berubah). 409 `price_changed` → dialog harga baru; 409 `car_unavailable` → dialog + 3 mobil serupa; 422 → pesan di field; batas pemesanan & akun diblokir → peringatan.
+- `/pemesanan/[kode]/bayar`: kode, status, rekening simulasi (salin), hitung mundur batas bayar, label simulasi. Unggah bukti menyusul.
+- E2E `tests/e2e/checkout.spec.ts` mendaftarkan pelanggan fiktif baru dan meninggalkan satu pemesanan `pending_payment` pada tanggal acak di database lokal.
+
 ## Halaman informasi
 
 - `/tentang-kami`, `/cabang`, `/cara-sewa`, `/faq`, `/syarat-ketentuan`, `/kebijakan-privasi`, `/kredit` (komponen di `src/components/info/`, teks di `src/content/`). Data dari loader server ter-cache (`getStats`, `getBranches`, `getPublicSettings`, `getCredits`); bagian yang datanya gagal dimuat disembunyikan.

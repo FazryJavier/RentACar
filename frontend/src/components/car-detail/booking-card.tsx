@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Badge, Button, DateRangePicker, Field, Skeleton } from "@/components/ui";
+import { saveSelection } from "@/lib/checkout-selection";
 import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
 import type { PublicAvailability, PublicCarDetail } from "@/lib/public-api";
@@ -158,7 +159,19 @@ export function BookingCard({
         </Button>
       ) : data?.available && rental.checkoutHref ? (
         <Button asChild size="lg">
-          <Link href={rental.checkoutHref}>Pesan Sekarang</Link>
+          <Link
+            href={rental.checkoutHref}
+            onClick={() =>
+              rental.rental &&
+              saveSelection({
+                car: car.slug,
+                pickupAt: rental.rental.pickupAt,
+                returnAt: rental.rental.returnAt,
+              })
+            }
+          >
+            Pesan Sekarang
+          </Link>
         </Button>
       ) : (
         <Button size="lg" disabled>

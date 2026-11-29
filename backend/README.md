@@ -115,6 +115,14 @@ Sanctum SPA (cookie sesi + CSRF) di origin yang sama dengan frontend. Guard `web
 - Lokal `MAIL_MAILER=log`: tautan atur ulang ada di `storage/logs/laravel.log`.
 - Koneksi PostgreSQL memakai zona waktu sesi `UTC` (`config/database.php`), sehingga `timestamptz` selalu benar apa pun zona waktu server.
 
+## Pemesanan pelanggan (`/api/v1/me/bookings`)
+
+- `POST /me/bookings` (pelanggan login & tidak diblokir, `throttle:booking-create` 10/jam) wajib header `Idempotency-Key` (UUID). `App\Domain\Booking\CreateBooking` dalam satu transaksi: kunci baris mobil (`FOR UPDATE`) → tandai `expired` pemesanan `pending_payment` mobil itu yang lewat batas bayar → validasi jadwal (WIB) & cabang → cek ketersediaan → batas 2 pemesanan terbuka → hitung harga & cocokkan `price_token` → simpan pemesanan (`pending_payment`, batas bayar dari pengaturan, snapshot harga & penyewa) + riwayat status. Pelanggaran `bookings_no_overlap` (`23P01`) → 409 `car_unavailable`.
+- Idempotensi (`IdempotencyStore`): kunci per pelanggan 24 jam; kunci + isi sama → respons 201 yang sama tanpa pemesanan baru; isi berbeda → 409 `idempotency_key_reused`; permintaan gagal tidak memakai kunci. `bookings:prune-idempotency-keys` dijadwalkan harian 03:00.
+- Error lain: 409 `price_changed` (`errors[0].details` = `{price, price_token}` baru), 422 `profile_incomplete` (profil & permintaan tanpa nomor SIM), 422 `open_booking_limit`, 403 `account_blocked`, 404 mobil tidak aktif. Nomor SIM yang diisi saat checkout disimpan ke profil yang masih kosong.
+- `GET /me/bookings/{code}`: hanya milik sendiri (lainnya 404). Respons tanpa ID internal, nomor SIM dimasking, `payment_instructions` (rekening fiktif dari pengaturan, `is_simulation: true`) selama `pending_payment`.
+- Tes konkurensi `CreateBookingConcurrencyTest` (grup `concurrency`) menjalankan dua proses PHP (`tests/Support/booking-race.php`) dengan koneksi database masing-masing; memakai `DatabaseTruncation` dan mengosongkan tabel lagi setelahnya.
+
 ## API publik: katalog, ketersediaan, harga, konten
 
 | Endpoint (`/api/v1/public`) | Keterangan |

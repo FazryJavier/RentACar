@@ -61,7 +61,11 @@ describe('upload', function () {
         Queue::assertPushed(ProcessCarPhoto::class);
         $photo = CarPhoto::query()->where('car_id', $this->car->id)->where('sort_order', 2)->first();
         Storage::disk('local')->assertExists($photo->path);
-        expect($photo->path)->toStartWith('car-photos/originals/')->not->toContain('a.jpg');
+        // A random name, not the uploaded one ("a.jpg"); compare the whole file name because
+        // a random hex name may itself end in "…a.jpg".
+        expect($photo->path)->toStartWith('car-photos/originals/')
+            ->and(basename($photo->path))->not->toBe('a.jpg')
+            ->and(basename($photo->path))->toMatch('/^[0-9a-f-]{36}\.jpg$/');
     });
 
     it('keeps a custom alt text', function () {

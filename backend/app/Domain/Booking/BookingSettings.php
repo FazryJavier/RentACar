@@ -39,6 +39,17 @@ final class BookingSettings
         return $this->int('booking.prep_buffer_minutes', 0, 24 * 60);
     }
 
+    public function paymentWindowMinutes(): int
+    {
+        return $this->int('booking.payment_window_minutes', 5, 24 * 60);
+    }
+
+    /** Bookings waiting for payment or verification a customer may hold at once. */
+    public function maxOpenPerCustomer(): int
+    {
+        return $this->int('booking.max_open_per_customer', 1, 20);
+    }
+
     private function int(string $key, int $min, int $max): int
     {
         $this->values ??= [

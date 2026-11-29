@@ -137,10 +137,16 @@ async function refreshCsrfCookie(): Promise<void> {
   });
 }
 
+export type SendOptions = {
+  /** Extra request headers, e.g. `Idempotency-Key`. */
+  headers?: Record<string, string>;
+};
+
 async function send<T>(
   method: "POST" | "PATCH" | "PUT" | "DELETE",
   path: string,
   body?: unknown,
+  options: SendOptions = {},
 ): Promise<T> {
   const request = async (): Promise<Response> => {
     if (readXsrfCookie() === null) {
@@ -157,6 +163,7 @@ async function send<T>(
         // The browser sets the multipart boundary itself.
         ...(multipart ? {} : { "Content-Type": "application/json" }),
         "X-XSRF-TOKEN": readXsrfCookie() ?? "",
+        ...options.headers,
       },
       body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
     });
@@ -173,8 +180,8 @@ async function send<T>(
   return parse<T>(response);
 }
 
-export function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  return send<T>("POST", path, body);
+export function apiPost<T>(path: string, body?: unknown, options?: SendOptions): Promise<T> {
+  return send<T>("POST", path, body, options);
 }
 
 export function apiPatch<T>(path: string, body?: unknown): Promise<T> {

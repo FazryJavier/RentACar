@@ -100,7 +100,7 @@ final class PublicCarPresenter
     }
 
     /** @return array{url: string, srcset: string, alt: string} */
-    private static function image(CarPhoto $photo, string $preferred): array
+    public static function image(CarPhoto $photo, string $preferred): array
     {
         $disk = Storage::disk('public');
         /** @var array<string, string> $variants */
