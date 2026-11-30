@@ -41,6 +41,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $payment_deadline
  * @property string|null $status_reason
  * @property int $version
+ * @property int $payment_attempts
+ * @property int|null $odometer_start
+ * @property int|null $odometer_end
+ * @property CarbonImmutable|null $actual_pickup_at
+ * @property CarbonImmutable|null $actual_return_at
+ * @property string|null $return_condition_notes
+ * @property int|null $created_by_admin_id
+ * @property CarbonImmutable $created_at
+ * @property-read Customer $customer
+ * @property-read Collection<int, BookingStatusHistory> $statusHistories
  */
 class Booking extends Model
 {

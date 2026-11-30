@@ -27,9 +27,9 @@ const POLL_MS = 2_000;
 const POLL_LIMIT_MS = 60_000;
 
 /** Create (`id` null) or edit a car, with the Data and Foto tabs. */
-export function CarEditor({ id }: { id: number | null }) {
+export function CarEditor({ id, initialTab = "data" }: { id: number | null; initialTab?: string }) {
   const router = useRouter();
-  const [tab, setTab] = useState("data");
+  const [tab, setTab] = useState(initialTab);
   const pollSince = useRef<number | null>(null);
   const query = useQuery({
     queryKey: carQueryKey(id ?? 0),

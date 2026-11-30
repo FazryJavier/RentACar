@@ -7,6 +7,7 @@ import { Tooltip } from "radix-ui";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/cn";
 import { activeMenuItem, menuFor } from "@/lib/admin-menu";
+import { usePaymentQueueCount } from "./bookings/use-payment-queue-count";
 
 type SidebarNavProps = { menu: readonly string[]; collapsed?: boolean; onNavigate?: () => void };
 
@@ -14,6 +15,7 @@ type SidebarNavProps = { menu: readonly string[]; collapsed?: boolean; onNavigat
 export function SidebarNav({ menu, collapsed = false, onNavigate }: SidebarNavProps) {
   const pathname = usePathname();
   const active = activeMenuItem(pathname);
+  const queueCount = usePaymentQueueCount(menu.includes("payments"));
 
   return (
     <nav aria-label="Menu admin">
@@ -21,6 +23,7 @@ export function SidebarNav({ menu, collapsed = false, onNavigate }: SidebarNavPr
         {menuFor(menu).map((item) => {
           const isActive = active?.key === item.key;
           const Icon = item.icon;
+          const badge = item.key === "payments" && queueCount ? queueCount : null;
           const link = (
             <Link
               href={item.href}
@@ -37,6 +40,17 @@ export function SidebarNav({ menu, collapsed = false, onNavigate }: SidebarNavPr
             >
               <Icon aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
               <span className={collapsed ? "sr-only" : "truncate"}>{item.label}</span>
+              {badge ? (
+                <span
+                  className={cn(
+                    "bg-accent text-text-on-dark text-caption tabular inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-semibold",
+                    collapsed ? "absolute top-1 right-1" : "ml-auto",
+                  )}
+                >
+                  <span aria-hidden="true">{badge > 99 ? "99+" : badge}</span>
+                  <span className="sr-only">{`, ${badge} menunggu verifikasi`}</span>
+                </span>
+              ) : null}
             </Link>
           );
 

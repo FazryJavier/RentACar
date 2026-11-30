@@ -216,6 +216,24 @@ Guard `admin` (tabel `admins`) terpisah dari guard pelanggan `web`; password bro
 - Audit: `admin.car.model_uploaded|model_updated|model_removed`, `admin.car.condition_created|condition_updated|condition_deleted`, `admin.car.inspection_recorded`.
 - File `.glb` sebaiknya dikompres dengan `gltf-transform` sebelum diunggah. Server web produksi perlu menyajikan `.glb` sebagai `model/gltf-binary`.
 
+## Admin panel: pemesanan & verifikasi pembayaran
+
+| Endpoint (`/api/v1/admin`) | Keterangan |
+|---|---|
+| `GET /bookings` | Daftar (`q` = kode, nama penyewa, email pelanggan; `filter[status]` boleh dipisah koma, `filter[flag]` = `needs_action`/`proof_pending`/`no_show`/`overdue`, `filter[pickup_from]`/`filter[pickup_to]` tanggal WIB, `filter[branch_id]` hanya Super Admin; `sort` `pickup_at`/`created_at`, bawaan `-created_at`) |
+| `GET /bookings/{id}` | Detail: pelanggan, penyewa (SIM tersamar), mobil, harga, semua bukti, riwayat status dengan nama pelaku, `flags`, `allowed_actions` |
+| `POST /bookings/{id}/reveal-license` | Nomor SIM lengkap (tidak di-cache, diaudit) |
+| `POST /bookings/{id}/start` | `odometer_start`; `confirmed` → `ongoing`, paling cepat 60 menit sebelum jadwal ambil (selain itu 409 `too_early`) |
+| `POST /bookings/{id}/complete` | `odometer_end` (≥ kilometer awal), `condition_notes` (wajib, ≤ 2000); mencatat inspeksi mobil |
+| `POST /bookings/{id}/cancel`, `POST /bookings/{id}/reject` | `reason` 5–300 karakter |
+| `GET /payments` | Antrean bukti yang menunggu verifikasi, paling lama di atas |
+| `POST /payments/{id}/verify`, `POST /payments/{id}/reject` | Terima (→ `confirmed`) atau tolak dengan `reason`; tolak ke-3 menolak pemesanan, selain itu kembali ke `pending_payment` dengan batas bayar baru |
+| `GET /payments/{id}/proof` | File bukti: gambar `inline`, PDF `attachment`; `nosniff`, `no-store`, CSP `sandbox` |
+
+- **Penanda:** `proof_pending` (bukti menunggu), `no_show` (belum diambil 24 jam setelah jadwal ambil), `overdue` (sewa berjalan melewati jadwal kembali).
+- **Balapan antar admin:** baris pemesanan lalu pembayaran dikunci (`SELECT … FOR UPDATE`); aksi yang kalah mendapat 409 `already_processed` atau `invalid_status_transition`.
+- Akses per cabang seperti modul lain (cabang lain → 404). Audit: `admin.payment.verified|rejected`, `admin.booking.started|completed|cancelled|rejected|license_revealed`.
+
 ## Seeding
 
 ```bash

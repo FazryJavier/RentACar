@@ -22,6 +22,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property PaymentStatus $status
  * @property CarbonImmutable|null $reviewed_at
  * @property string|null $reject_reason
+ * @property int|null $reviewed_by_admin_id
+ * @property-read Admin|null $reviewedBy
+ * @property-read Booking $booking
  * @property CarbonImmutable $created_at
  */
 class Payment extends Model

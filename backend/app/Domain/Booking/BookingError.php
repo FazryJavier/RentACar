@@ -21,6 +21,8 @@ final class BookingError extends RuntimeException implements ApiRenderable
 
     public const INVALID_TRANSITION = 'invalid_status_transition';
 
+    public const TOO_EARLY = 'too_early';
+
     /**
      * @param  array<string, mixed>|null  $details
      */
@@ -53,6 +55,11 @@ final class BookingError extends RuntimeException implements ApiRenderable
     public static function invalidTransition(): self
     {
         return new self(409, self::INVALID_TRANSITION, 'Perubahan status tidak diizinkan.');
+    }
+
+    public static function tooEarly(): self
+    {
+        return new self(409, self::TOO_EARLY, 'Pemesanan baru bisa ditandai berjalan paling cepat 1 jam sebelum waktu ambil.');
     }
 
     public static function idempotencyKeyReused(): self
