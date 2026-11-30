@@ -1,0 +1,88 @@
+import { expect, test, type APIRequestContext } from "@playwright/test";
+
+// Needs the backend with seed data. Registers a fresh fictional customer (@example.test),
+// books a random future date, then cancels it from My Bookings.
+
+const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+const email = `e2e-mybookings-${stamp}@example.test`;
+const password = `Demo${stamp}a`;
+
+type Car = { slug: string; branch: { slug: string } };
+
+function wibIso(daysAhead: number, hour: number): string {
+  const day = new Date(Date.now() + daysAhead * 86_400_000);
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(day);
+  return `${date}T${String(hour).padStart(2, "0")}:00:00+07:00`;
+}
+
+async function availableCheckout(request: APIRequestContext): Promise<string | null> {
+  const response = await request.get("/api/v1/public/cars?per_page=12");
+  const cars: Car[] = response.ok() ? (await response.json()).data : [];
+  for (const car of cars) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const offset = 10 + Math.floor(Math.random() * 70);
+      const pickupAt = wibIso(offset, 10);
+      const returnAt = wibIso(offset + 1, 10);
+      const query = new URLSearchParams({
+        branch: car.branch.slug,
+        pickup_at: pickupAt,
+        return_at: returnAt,
+      });
+      const check = await request.get(`/api/v1/public/cars/${car.slug}/availability?${query}`);
+      if (check.ok() && (await check.json()).data.available) {
+        return `/checkout?${new URLSearchParams({ car: car.slug, pickup_at: pickupAt, return_at: returnAt })}`;
+      }
+    }
+  }
+  return null;
+}
+
+test.describe.configure({ timeout: 120_000 });
+
+test("customer finds the booking in My Bookings and cancels it", async ({ page, request }) => {
+  const checkout = await availableCheckout(request);
+  test.skip(checkout === null, "No available car in the catalog (run the seeders).");
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  await page.goto(`/daftar?next=${encodeURIComponent(checkout!)}`);
+  const main = page.getByRole("main");
+  await main.getByLabel(/Nama lengkap/).fill("Pelanggan Riwayat");
+  await main.getByLabel(/^Email/).fill(email);
+  await main.getByLabel(/No\. HP/).fill("0812 3456 7890");
+  await main.getByLabel(/^Kata sandi/).fill(password);
+  await main.getByLabel(/Konfirmasi kata sandi/).fill(password);
+  await page.getByRole("button", { name: "Daftar" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Data penyewa" })).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.getByLabel(/Nomor SIM/).fill("1234 5678 9012");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Buat Pemesanan" }).click();
+  await expect(page).toHaveURL(/\/pemesanan\/RAC-\d{6}-[A-Z0-9]{4}\/bayar$/, { timeout: 30_000 });
+  const code = page.url().match(/RAC-\d{6}-[A-Z0-9]{4}/)![0];
+
+  await page.goto("/pemesanan");
+  const active = page.getByRole("list", { name: "Pemesanan aktif" });
+  await expect(active.getByText(code)).toBeVisible({ timeout: 30_000 });
+  await active.getByRole("link", { name: new RegExp(code) }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: code })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByRole("link", { name: "Bayar / Unggah bukti" })).toBeVisible();
+  await page.getByRole("button", { name: "Batalkan" }).click();
+  const dialog = page.getByRole("dialog", { name: "Batalkan pemesanan?" });
+  await dialog.getByLabel(/Alasan/).fill("Ganti jadwal");
+  await dialog.getByRole("button", { name: "Ya, batalkan" }).click();
+
+  await expect(page.getByText("Ganti jadwal").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Batalkan" })).toHaveCount(0);
+
+  await page.goto("/pemesanan?tab=cancelled");
+  await expect(
+    page.getByRole("list", { name: "Pemesanan dibatalkan" }).getByText(code),
+  ).toBeVisible({
+    timeout: 30_000,
+  });
+});

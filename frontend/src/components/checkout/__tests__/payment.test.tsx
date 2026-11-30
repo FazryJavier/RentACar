@@ -1,9 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { detail, price } from "@/components/car-detail/__tests__/fixtures";
 import { PaymentPage } from "@/components/checkout/payment-page";
 import type { MyBooking } from "@/lib/bookings";
+import { BOOKING_CODE, makeBooking } from "./fixtures";
 import { fail, ok } from "../../../../tests/unit/api-mock";
 import { renderWithProviders } from "../../../../tests/unit/render-with-providers";
 
@@ -11,33 +11,13 @@ vi.mock("next/navigation", async () =>
   (await import("../../../../tests/unit/navigation-mock")).navigationModule(),
 );
 
-const CODE = "RAC-261201-K7QX";
+const CODE = BOOKING_CODE;
 
 function booking(overrides: Partial<MyBooking> = {}): MyBooking {
-  return {
-    code: CODE,
-    status: "pending_payment",
-    status_reason: null,
+  return makeBooking({
     payment_deadline: new Date(Date.now() + 2 * 3600_000).toISOString(),
-    car: { slug: detail.slug, name: detail.name, thumbnail: null },
-    branch: { slug: detail.branch.slug, name: detail.branch.name },
-    pickup_at: "2026-12-03T02:00:00Z",
-    return_at: "2026-12-05T02:00:00Z",
-    price,
-    renter: { name: "Budi Santoso", phone: "6281234567890", license_number_masked: "••••••••9012" },
-    notes: null,
-    payments: [],
-    max_attempts: 3,
-    attempts_left: 3,
-    payment_instructions: {
-      bank: "Bank Demo",
-      account_number: "1234567890",
-      account_holder: "RentACar Demo",
-      amount: price.total_amount,
-      is_simulation: true,
-    },
     ...overrides,
-  };
+  });
 }
 
 type Reply = { status: number; body: unknown };

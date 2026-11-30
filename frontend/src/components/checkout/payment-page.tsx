@@ -323,6 +323,12 @@ export function PaymentPage({ code }: { code: string }) {
               ? "Selesaikan pembayaran simulasi sebelum batas waktu, lalu unggah buktinya."
               : "Ringkasan pembayaran pemesanan Anda."}
           </p>
+          <Link
+            href={`/pemesanan/${booking.data.code}`}
+            className="text-body-sm text-accent hover:text-accent-hover focus-visible:focus-ring mt-2 inline-flex rounded-sm font-semibold"
+          >
+            Lihat detail pemesanan
+          </Link>
           <div className="mt-8">
             <PaymentDetails booking={booking.data} onExpire={refetch} />
           </div>

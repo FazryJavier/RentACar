@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiUpload } from "@/lib/api";
+import { apiGet, apiGetPage, apiPost, apiUpload, type Page } from "@/lib/api";
 import type { PublicAvailability, PublicImage } from "@/lib/public-api";
 
 export type BookingStatus =
@@ -21,10 +21,21 @@ export type PaymentAttempt = {
   proof_mime: "image/jpeg" | "image/png" | "application/pdf";
 };
 
+export type TimelineEntry = {
+  from_status: BookingStatus | null;
+  to_status: BookingStatus;
+  actor_type: "customer" | "admin" | "system";
+  reason: string | null;
+  at: string;
+};
+
 export type MyBooking = {
   code: string;
   status: BookingStatus;
   status_reason: string | null;
+  created_at: string;
+  timeline: TimelineEntry[];
+  can_cancel: boolean;
   payment_deadline: string | null;
   car: { slug: string; name: string; thumbnail: PublicImage | null };
   branch: { slug: string; name: string };
@@ -91,4 +102,40 @@ export function uploadProof(code: string, file: File): Promise<ProofUploadResult
 /** Same-origin download URL of a proof (the session cookie authorises it). */
 export function proofUrl(code: string, attempt: number): string {
   return `/api/v1/me/bookings/${encodeURIComponent(code)}/payments/${attempt}/proof`;
+}
+
+/** One booking in the customer's list. */
+export type BookingSummary = {
+  code: string;
+  status: BookingStatus;
+  car: { slug: string; name: string; thumbnail: PublicImage | null };
+  branch: { slug: string; name: string };
+  pickup_at: string;
+  return_at: string;
+  total_amount: number;
+  payment_deadline: string | null;
+  created_at: string;
+};
+
+export const BOOKING_GROUPS = ["active", "history", "cancelled"] as const;
+export type BookingGroup = (typeof BOOKING_GROUPS)[number];
+
+export const myBookingsKey = (group: BookingGroup, page: number) =>
+  ["my-bookings", group, page] as const;
+
+export function fetchMyBookings(
+  group: BookingGroup,
+  page: number,
+  signal?: AbortSignal,
+): Promise<Page<BookingSummary>> {
+  return apiGetPage<BookingSummary>(
+    `/me/bookings?filter[group]=${group}&page=${page}&per_page=12`,
+    { signal },
+  );
+}
+
+export function cancelBooking(code: string, reason: string): Promise<MyBooking> {
+  return apiPost<MyBooking>(`/me/bookings/${encodeURIComponent(code)}/cancel`, {
+    reason: reason.trim() === "" ? null : reason.trim(),
+  });
 }

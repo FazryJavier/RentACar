@@ -7,6 +7,7 @@ import { PaymentPage, remaining } from "@/components/checkout/payment-page";
 import { car as similarCar } from "@/components/fleet/__tests__/fixtures";
 import type { MyBooking } from "@/lib/bookings";
 import { saveSelection } from "@/lib/checkout-selection";
+import { makeBooking } from "./fixtures";
 import { customerFixture, fail, ok } from "../../../../tests/unit/api-mock";
 import { nav } from "../../../../tests/unit/navigation-mock";
 import { renderWithProviders } from "../../../../tests/unit/render-with-providers";
@@ -23,29 +24,7 @@ const QUERY = new URLSearchParams({
   return_at: RETURN,
 }).toString();
 
-const booking: MyBooking = {
-  code: "RAC-261201-K7QX",
-  status: "pending_payment",
-  status_reason: null,
-  payment_deadline: "2026-12-01T03:00:00Z",
-  car: { slug: detail.slug, name: detail.name, thumbnail: null },
-  branch: { slug: detail.branch.slug, name: detail.branch.name },
-  pickup_at: "2026-12-03T02:00:00Z",
-  return_at: "2026-12-05T02:00:00Z",
-  price,
-  renter: { name: "Budi Santoso", phone: "6281234567890", license_number_masked: "••••••••9012" },
-  notes: null,
-  payments: [],
-  max_attempts: 3,
-  attempts_left: 3,
-  payment_instructions: {
-    bank: "Bank Demo",
-    account_number: "1234567890",
-    account_holder: "RentACar Demo",
-    amount: price.total_amount,
-    is_simulation: true,
-  },
-};
+const booking: MyBooking = makeBooking();
 
 type Reply = { status: number; body: unknown };
 type Call = { method: string; path: string; body: unknown; headers: Record<string, string> };

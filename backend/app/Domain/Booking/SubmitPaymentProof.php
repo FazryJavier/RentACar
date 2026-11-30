@@ -8,7 +8,6 @@ use App\Enums\ActorType;
 use App\Enums\BookingStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Booking;
-use App\Models\BookingStatusHistory;
 use App\Models\Customer;
 use App\Models\Payment;
 use Illuminate\Database\QueryException;
@@ -37,6 +36,7 @@ final class SubmitPaymentProof
         private readonly PaymentProofValidator $validator,
         private readonly ProofImageProcessor $images,
         private readonly ExpireOverdueBookings $expiry,
+        private readonly BookingStateMachine $states,
     ) {}
 
     public function handle(Customer $customer, string $code, string $bytes): Payment
@@ -75,19 +75,14 @@ final class SubmitPaymentProof
                     'status' => PaymentStatus::Pending,
                 ]);
 
-                $booking->forceFill([
-                    'status' => BookingStatus::PendingVerification,
-                    'payment_deadline' => null,
-                    'version' => $booking->version + 1,
-                ])->save();
-
-                BookingStatusHistory::query()->create([
-                    'booking_id' => $booking->id,
-                    'from_status' => BookingStatus::PendingPayment,
-                    'to_status' => BookingStatus::PendingVerification,
-                    'actor_type' => ActorType::Customer,
-                    'actor_id' => $customer->id,
-                ]);
+                $this->states->transition(
+                    $booking,
+                    BookingStatus::PendingVerification,
+                    ActorType::Customer,
+                    $customer->id,
+                    null,
+                    ['payment_deadline' => null],
+                );
 
                 return $payment->setRelation('booking', $booking);
             });
