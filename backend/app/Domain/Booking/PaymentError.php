@@ -15,6 +15,8 @@ final class PaymentError extends RuntimeException implements ApiRenderable
 
     public const ALREADY_PENDING = 'payment_already_pending';
 
+    public const ALREADY_PROCESSED = 'already_processed';
+
     public const FILE_TOO_LARGE = 'file_too_large';
 
     public const INVALID_FILE_TYPE = 'invalid_file_type';
@@ -43,6 +45,11 @@ final class PaymentError extends RuntimeException implements ApiRenderable
     public static function alreadyPending(): self
     {
         return new self(409, self::ALREADY_PENDING, 'Bukti pembayaran sebelumnya masih menunggu verifikasi.');
+    }
+
+    public static function alreadyProcessed(): self
+    {
+        return new self(409, self::ALREADY_PROCESSED, 'Pembayaran sudah diproses oleh admin lain.');
     }
 
     public static function fileTooLarge(): self

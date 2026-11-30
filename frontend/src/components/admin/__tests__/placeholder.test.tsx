@@ -17,12 +17,12 @@ vi.mock("next/navigation", async () => {
 
 describe("admin section placeholder", () => {
   it("renders 'Segera hadir' for a known module to a signed-in admin", async () => {
-    nav.reset("/admin/pembayaran");
+    nav.reset("/admin/pelanggan");
     mockApi({ "GET /admin/me": { status: 200, body: ok(staffFixture) } });
-    renderWithProviders(await Page({ params: Promise.resolve({ section: ["pembayaran"] }) }));
+    renderWithProviders(await Page({ params: Promise.resolve({ section: ["pelanggan"] }) }));
 
     expect(await screen.findByRole("heading", { name: "Segera hadir" })).toBeInTheDocument();
-    expect(screen.getByText(/Modul Pembayaran sedang dibangun/)).toBeInTheDocument();
+    expect(screen.getByText(/Modul Pelanggan sedang dibangun/)).toBeInTheDocument();
   });
 
   it("is a 404 for unknown sections", async () => {

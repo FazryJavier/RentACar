@@ -9,6 +9,7 @@ import {
   fail,
   mockApi,
   ok,
+  okPage,
   staffFixture,
   superAdminFixture,
 } from "../../../../tests/unit/api-mock";
@@ -28,10 +29,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function renderShell(admin: unknown) {
+function renderShell(admin: unknown, routes: Parameters<typeof mockApi>[0] = {}) {
   mockApi({
     "GET /admin/me": { status: 200, body: ok(admin) },
     "POST /admin/auth/logout": { status: 200, body: ok(null) },
+    ...routes,
   });
   return renderWithProviders(
     <AdminShell>
@@ -74,6 +76,34 @@ describe("AdminShell", () => {
       "page",
     );
     expect(within(sidebar()).queryByRole("link", { name: "Cabang" })).not.toBeInTheDocument();
+  });
+
+  it("badges Pembayaran with the number of proofs waiting", async () => {
+    renderShell(staffFixture, {
+      "GET /admin/payments?page=1&per_page=10": {
+        status: 200,
+        body: okPage([], { total: 4, per_page: 10 }),
+      },
+    });
+
+    await screen.findAllByRole("navigation", { name: "Menu admin" });
+    expect(
+      await within(sidebar()).findByRole("link", { name: "Pembayaran, 4 menunggu verifikasi" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the badge when nothing is waiting", async () => {
+    renderShell(staffFixture, {
+      "GET /admin/payments?page=1&per_page=10": {
+        status: 200,
+        body: okPage([], { total: 0, per_page: 10 }),
+      },
+    });
+
+    await screen.findAllByRole("navigation", { name: "Menu admin" });
+    await waitFor(() =>
+      expect(within(sidebar()).getByRole("link", { name: "Pembayaran" })).toBeInTheDocument(),
+    );
   });
 
   it("shows every menu to a Super Admin", async () => {

@@ -27,6 +27,8 @@ describe("admin menu", () => {
     expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("cabang");
     expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("merek");
     expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("mobil");
+    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("pemesanan");
+    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("pembayaran");
     expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("");
   });
 });

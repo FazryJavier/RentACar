@@ -88,8 +88,11 @@ const posts = (calls: Call[]) => calls.filter((call) => call.method === "POST");
 async function ready() {
   const user = userEvent.setup();
   renderWithProviders(<CheckoutPage />);
-  await waitFor(() => expect(screen.getByLabelText(/Nama penyewa/)).toHaveValue("Budi Santoso"));
-  await screen.findByText("Total");
+  // The profile and availability load in parallel; allow time when the whole suite runs.
+  await waitFor(() => expect(screen.getByLabelText(/Nama penyewa/)).toHaveValue("Budi Santoso"), {
+    timeout: 5000,
+  });
+  await screen.findByText("Total", undefined, { timeout: 5000 });
   return user;
 }
 

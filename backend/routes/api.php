@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\Admin\Auth\ForgotPasswordController as AdminForg
 use App\Http\Controllers\Api\V1\Admin\Auth\LoginController as AdminLoginController;
 use App\Http\Controllers\Api\V1\Admin\Auth\LogoutController as AdminLogoutController;
 use App\Http\Controllers\Api\V1\Admin\Auth\ResetPasswordController as AdminResetPasswordController;
+use App\Http\Controllers\Api\V1\Admin\Bookings\BookingController as AdminBookingController;
+use App\Http\Controllers\Api\V1\Admin\Bookings\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Api\V1\Admin\Fleet\CarConditionController;
 use App\Http\Controllers\Api\V1\Admin\Fleet\CarController;
 use App\Http\Controllers\Api\V1\Admin\Fleet\CarInspectionController;
@@ -116,6 +118,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::patch('branches/{branch}', [BranchController::class, 'update'])->name('branches.update');
                 Route::delete('branches/{branch}', [BranchController::class, 'destroy'])->name('branches.destroy');
             });
+
+            // Bookings and payment proofs: every admin; Staf only their branch (404 otherwise).
+            Route::get('bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+            Route::get('bookings/{booking}', [AdminBookingController::class, 'show'])->whereNumber('booking')->name('bookings.show');
+            Route::post('bookings/{booking}/reveal-license', [AdminBookingController::class, 'revealLicense'])->whereNumber('booking')->name('bookings.reveal-license');
+            Route::post('bookings/{booking}/start', [AdminBookingController::class, 'start'])->whereNumber('booking')->name('bookings.start');
+            Route::post('bookings/{booking}/complete', [AdminBookingController::class, 'complete'])->whereNumber('booking')->name('bookings.complete');
+            Route::post('bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
+            Route::post('bookings/{booking}/reject', [AdminBookingController::class, 'reject'])->whereNumber('booking')->name('bookings.reject');
+            Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+            Route::post('payments/{payment}/verify', [AdminPaymentController::class, 'verify'])->whereNumber('payment')->name('payments.verify');
+            Route::post('payments/{payment}/reject', [AdminPaymentController::class, 'reject'])->whereNumber('payment')->name('payments.reject');
+            Route::get('payments/{payment}/proof', [AdminPaymentController::class, 'proof'])->whereNumber('payment')->name('payments.proof');
 
             // Fleet: every admin; Staf only see and change cars of their branch (404 otherwise).
             Route::get('cars', [CarController::class, 'index'])->name('cars.index');
