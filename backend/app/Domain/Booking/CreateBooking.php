@@ -7,7 +7,6 @@ use App\Enums\BookingStatus;
 use App\Enums\CarStatus;
 use App\Exceptions\ApiValidationException;
 use App\Models\Booking;
-use App\Models\BookingStatusHistory;
 use App\Models\Branch;
 use App\Models\Car;
 use App\Models\Customer;
@@ -35,6 +34,7 @@ final class CreateBooking
         private readonly BookingCodeGenerator $codes,
         private readonly IdempotencyStore $idempotency,
         private readonly ExpireOverdueBookings $expiry,
+        private readonly BookingStateMachine $states,
     ) {}
 
     /**
@@ -132,13 +132,7 @@ final class CreateBooking
             'terms_accepted_at' => $now,
         ]);
 
-        BookingStatusHistory::query()->create([
-            'booking_id' => $booking->id,
-            'from_status' => null,
-            'to_status' => BookingStatus::PendingPayment,
-            'actor_type' => ActorType::Customer,
-            'actor_id' => $customer->id,
-        ]);
+        $this->states->record($booking, ActorType::Customer, $customer->id);
 
         $this->idempotency->remember($customer, $key, $hash, $booking);
 

@@ -64,6 +64,12 @@ next.config.ts        Rewrite /api, /sanctum, /docs, /storage → Laravel (BACKE
 - E2E `tests/e2e/payment.spec.ts` mendaftarkan pelanggan fiktif, memesan tanggal acak, lalu mengunggah PNG.
 - E2E `tests/e2e/checkout.spec.ts` mendaftarkan pelanggan fiktif baru dan meninggalkan satu pemesanan `pending_payment` pada tanggal acak di database lokal.
 
+## Pemesanan Saya
+
+- `/pemesanan`: tab Aktif · Riwayat · Dibatalkan (`?tab=`, `?page=` di URL), kartu pemesanan (kode, mobil, tanggal WIB, total, badge status), paginasi 12, keadaan memuat/kosong/error.
+- `/pemesanan/[kode]`: `StatusTimeline` (selesai navy, saat ini aksen bercincin, berikutnya garis tepi; jalur normal ditampilkan sampai _Selesai_ selama status belum final; alasan batal/tolak/kedaluwarsa di kotak danger), rincian + harga, bukti bayar dengan unduhan, aksi sesuai status ("Bayar / Unggah bukti" saat menunggu pembayaran, "Batalkan" bila `can_cancel` dengan dialog alasan opsional), catatan hubungi admin cabang setelah dikonfirmasi.
+- E2E `tests/e2e/my-bookings.spec.ts`: checkout → daftar → detail → batal → tab Dibatalkan.
+
 ## Halaman informasi
 
 - `/tentang-kami`, `/cabang`, `/cara-sewa`, `/faq`, `/syarat-ketentuan`, `/kebijakan-privasi`, `/kredit` (komponen di `src/components/info/`, teks di `src/content/`). Data dari loader server ter-cache (`getStats`, `getBranches`, `getPublicSettings`, `getCredits`); bagian yang datanya gagal dimuat disembunyikan.

@@ -78,8 +78,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/', [MeController::class, 'show'])->name('show');
             Route::patch('/', [MeController::class, 'update'])->name('update');
             Route::put('password', [MeController::class, 'password'])->name('password');
+            Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
             Route::post('bookings', [BookingController::class, 'store'])->middleware('throttle:booking-create')->name('bookings.store');
             Route::get('bookings/{code}', [BookingController::class, 'show'])->where('code', BookingController::CODE_PATTERN)->name('bookings.show');
+            Route::post('bookings/{code}/cancel', [BookingController::class, 'cancel'])->where('code', BookingController::CODE_PATTERN)->name('bookings.cancel');
             Route::post('bookings/{code}/payments', [PaymentController::class, 'store'])->where('code', BookingController::CODE_PATTERN)->middleware('throttle:payment-upload')->name('bookings.payments.store');
             Route::get('bookings/{code}/payments/{attempt}/proof', [PaymentController::class, 'proof'])->where(['code' => BookingController::CODE_PATTERN, 'attempt' => '[1-9][0-9]?'])->name('bookings.payments.proof');
         });

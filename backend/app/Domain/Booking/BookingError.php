@@ -19,6 +19,8 @@ final class BookingError extends RuntimeException implements ApiRenderable
 
     public const PROFILE_INCOMPLETE = 'profile_incomplete';
 
+    public const INVALID_TRANSITION = 'invalid_status_transition';
+
     /**
      * @param  array<string, mixed>|null  $details
      */
@@ -46,6 +48,11 @@ final class BookingError extends RuntimeException implements ApiRenderable
             null,
             ['price' => $price->toArray(), 'price_token' => $token],
         );
+    }
+
+    public static function invalidTransition(): self
+    {
+        return new self(409, self::INVALID_TRANSITION, 'Perubahan status tidak diizinkan.');
     }
 
     public static function idempotencyKeyReused(): self

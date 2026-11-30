@@ -3,11 +3,11 @@
 namespace App\Domain\Fleet;
 
 use App\Domain\Admin\MasterData\MasterDataAudit;
+use App\Domain\Booking\BookingStateMachine;
 use App\Enums\ActorType;
 use App\Enums\BookingStatus;
 use App\Models\Admin;
 use App\Models\Booking;
-use App\Models\BookingStatusHistory;
 use Illuminate\Http\Request;
 
 /**
@@ -16,27 +16,16 @@ use Illuminate\Http\Request;
  */
 final class BookingCanceller
 {
-    public function __construct(private readonly MasterDataAudit $audit) {}
+    public function __construct(
+        private readonly MasterDataAudit $audit,
+        private readonly BookingStateMachine $states,
+    ) {}
 
     public function cancelByAdmin(Request $request, Booking $booking, Admin $admin, string $reason): void
     {
         $from = $booking->status;
 
-        $booking->forceFill([
-            'status' => BookingStatus::Cancelled,
-            'status_reason' => $reason,
-            // The row is locked by the caller, so a plain increment is safe.
-            'version' => $booking->version + 1,
-        ])->save();
-
-        BookingStatusHistory::query()->create([
-            'booking_id' => $booking->id,
-            'from_status' => $from,
-            'to_status' => BookingStatus::Cancelled,
-            'actor_type' => ActorType::Admin,
-            'actor_id' => $admin->id,
-            'reason' => $reason,
-        ]);
+        $this->states->transition($booking, BookingStatus::Cancelled, ActorType::Admin, $admin->id, $reason);
 
         $this->audit->record($request, $admin, 'booking', 'cancelled', $booking, [
             'status' => [$from->value, BookingStatus::Cancelled->value],

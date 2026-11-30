@@ -5,8 +5,8 @@ namespace App\Domain\Booking;
 use App\Enums\ActorType;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
-use App\Models\BookingStatusHistory;
 use App\Models\Car;
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +20,8 @@ final class ExpireOverdueBookings
     public const REASON = 'Batas waktu pembayaran terlewat.';
 
     private const CHUNK = 100;
+
+    public function __construct(private readonly BookingStateMachine $states) {}
 
     /** Call inside the caller's transaction, with the car row locked. */
     public function forCar(Car $car): int
@@ -64,6 +66,22 @@ final class ExpireOverdueBookings
         return $total;
     }
 
+    /** The customer's overdue bookings (before showing their list); rows locked elsewhere are skipped. */
+    public function forCustomer(Customer $customer): int
+    {
+        return DB::transaction(function () use ($customer): int {
+            $bookings = $this->overdue()
+                ->where('customer_id', $customer->id)
+                ->lock('for update skip locked')
+                ->get();
+            foreach ($bookings as $booking) {
+                $this->expire($booking);
+            }
+
+            return $bookings->count();
+        });
+    }
+
     public function isOverdue(Booking $booking): bool
     {
         return $booking->status === BookingStatus::PendingPayment
@@ -77,20 +95,7 @@ final class ExpireOverdueBookings
             return false;
         }
 
-        $booking->forceFill([
-            'status' => BookingStatus::Expired,
-            'status_reason' => self::REASON,
-            'version' => $booking->version + 1,
-        ])->save();
-
-        BookingStatusHistory::query()->create([
-            'booking_id' => $booking->id,
-            'from_status' => BookingStatus::PendingPayment,
-            'to_status' => BookingStatus::Expired,
-            'actor_type' => ActorType::System,
-            'actor_id' => null,
-            'reason' => self::REASON,
-        ]);
+        $this->states->transition($booking, BookingStatus::Expired, ActorType::System, null, self::REASON);
 
         return true;
     }
