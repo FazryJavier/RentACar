@@ -2,12 +2,42 @@
 
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useRef, type ComponentPropsWithRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
+
+type AutoFocusHandler = (event: Event) => void;
+
+/**
+ * Radix returns focus only to a `Dialog.Trigger`. Dialogs opened from state (row menus, action
+ * buttons) would leave focus on `<body>`, so remember what had focus when the dialog opened and
+ * return there on close.
+ */
+export function useReturnFocus(
+  onOpenAutoFocus?: AutoFocusHandler,
+  onCloseAutoFocus?: AutoFocusHandler,
+): { onOpenAutoFocus: AutoFocusHandler; onCloseAutoFocus: AutoFocusHandler } {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    onOpenAutoFocus: (event) => {
+      opener.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      onOpenAutoFocus?.(event);
+    },
+    onCloseAutoFocus: (event) => {
+      onCloseAutoFocus?.(event);
+      const target = opener.current;
+      opener.current = null;
+      if (!event.defaultPrevented && target?.isConnected && target !== document.body) {
+        event.preventDefault();
+        target.focus();
+      }
+    },
+  };
+}
 
 const overlay =
   "fixed inset-0 z-(--z-dialog) bg-navy-900/60 motion-safe:data-[state=open]:animate-fade-in motion-reduce:data-[state=open]:animate-fade-in";
@@ -31,14 +61,18 @@ export function DialogContent({
   closeLabel = "Tutup",
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: DialogContentProps) {
+  const focus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={overlay} />
       <div className="pointer-events-none fixed inset-0 z-(--z-dialog) flex items-center justify-center p-4">
         <DialogPrimitive.Content
           {...props}
+          {...focus}
           aria-modal="true"
           aria-describedby={description ? undefined : props["aria-describedby"]}
           className={cn(
@@ -93,13 +127,17 @@ export function BottomSheetContent({
   description,
   className,
   children,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: BottomSheetContentProps) {
+  const focus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={cn(overlay, "z-(--z-sheet)")} />
       <DialogPrimitive.Content
         {...props}
+        {...focus}
         aria-modal="true"
         aria-describedby={description ? undefined : props["aria-describedby"]}
         className={cn(

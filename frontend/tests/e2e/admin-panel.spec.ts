@@ -22,9 +22,9 @@ test("admin logs in, uses the sidebar, collapses it and logs out", async ({ page
   await expect(page).toHaveURL(/\/admin\/profil$/);
 
   const nav = page.getByRole("navigation", { name: "Menu admin" });
-  await nav.getByRole("link", { name: "Pembayaran" }).click();
-  await expect(page.getByRole("heading", { name: "Segera hadir" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Pembayaran" })).toHaveAttribute(
+  await nav.getByRole("link", { name: "Pelanggan" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Pelanggan" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Pelanggan" })).toHaveAttribute(
     "aria-current",
     "page",
   );

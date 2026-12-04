@@ -16,7 +16,7 @@ use App\Models\Booking;
 use App\Support\ApiResponse;
 use App\Support\Query\CollectionQuery;
 use App\Support\Query\QuerySpec;
-use Carbon\CarbonImmutable;
+use App\Support\Query\WibDate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,8 +50,8 @@ final class BookingController extends AdminController
                         $query->where('bookings.branch_id', (int) $value);
                     }
                 },
-                'pickup_from' => fn (Builder $query, mixed $value) => $query->where('bookings.pickup_at', '>=', $this->wibDate($value, 'filter.pickup_from')),
-                'pickup_to' => fn (Builder $query, mixed $value) => $query->where('bookings.pickup_at', '<', $this->wibDate($value, 'filter.pickup_to')->addDay()),
+                'pickup_from' => fn (Builder $query, mixed $value) => $query->where('bookings.pickup_at', '>=', WibDate::startOfDay($value, 'filter.pickup_from')),
+                'pickup_to' => fn (Builder $query, mixed $value) => $query->where('bookings.pickup_at', '<', WibDate::startOfDay($value, 'filter.pickup_to')->addDay()),
                 'flag' => function (Builder $query, mixed $value): void {
                     if (! is_string($value) || ! in_array($value, BookingFlags::FLAGS, true)) {
                         throw ApiValidationException::single('filter.flag', 'invalid', 'Penanda tidak dikenal.');
@@ -124,14 +124,5 @@ final class BookingController extends AdminController
         $booking->unsetRelations();
 
         return ApiResponse::ok(AdminBookingPresenter::detail($booking->refresh()), $message);
-    }
-
-    private function wibDate(mixed $value, string $field): CarbonImmutable
-    {
-        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
-            throw ApiValidationException::single($field, 'invalid_format', 'Tanggal harus berformat YYYY-MM-DD.');
-        }
-
-        return CarbonImmutable::createFromFormat('Y-m-d', $value, 'Asia/Jakarta')->startOfDay()->utc();
     }
 }

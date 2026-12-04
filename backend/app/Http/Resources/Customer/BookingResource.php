@@ -13,6 +13,7 @@ use App\Models\Booking;
 use App\Models\BookingStatusHistory;
 use App\Models\CarPhoto;
 use App\Models\Payment;
+use App\Support\Masking;
 
 /**
  * A booking as its owner sees it: no internal ids, file paths, plate numbers or location data;
@@ -88,8 +89,6 @@ final class BookingResource
 
     public static function mask(string $value): string
     {
-        $visible = 4;
-
-        return str_repeat('•', max(0, mb_strlen($value) - $visible)).mb_substr($value, -$visible);
+        return Masking::license($value) ?? '';
     }
 }

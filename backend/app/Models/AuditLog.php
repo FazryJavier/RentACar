@@ -3,12 +3,24 @@
 namespace App\Models;
 
 use App\Enums\ActorType;
+use Carbon\CarbonImmutable;
 use Database\Factories\AuditLogFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Append-only audit record. Never store passwords, tokens or licence numbers in `changes`.
+ *
+ * @property int $id
+ * @property ActorType $actor_type
+ * @property int|null $actor_id
+ * @property string $action
+ * @property string|null $subject_type
+ * @property int|null $subject_id
+ * @property array<mixed>|null $changes
+ * @property array<mixed>|null $meta
+ * @property string|null $ip_address
+ * @property CarbonImmutable $created_at
  */
 class AuditLog extends Model
 {

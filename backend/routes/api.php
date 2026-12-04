@@ -16,6 +16,9 @@ use App\Http\Controllers\Api\V1\Admin\MasterData\BrandController;
 use App\Http\Controllers\Api\V1\Admin\MasterData\BrandLogoController;
 use App\Http\Controllers\Api\V1\Admin\MasterData\CategoryController;
 use App\Http\Controllers\Api\V1\Admin\MeController as AdminMeController;
+use App\Http\Controllers\Api\V1\Admin\Users\AdminAccountController;
+use App\Http\Controllers\Api\V1\Admin\Users\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\Users\CustomerController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
@@ -155,6 +158,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::delete('cars/{car}/conditions/{condition}/photos/{photo}', [CarConditionController::class, 'destroyPhoto'])->whereNumber(['car', 'condition', 'photo'])->name('cars.conditions.photos.destroy');
             Route::get('cars/{car}/inspections', [CarInspectionController::class, 'index'])->whereNumber('car')->name('cars.inspections.index');
             Route::post('cars/{car}/inspections', [CarInspectionController::class, 'store'])->whereNumber('car')->name('cars.inspections.store');
+
+            // Customers: every admin may read (history scoped to the Staf branch); Super Admin changes.
+            Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+            Route::get('customers/{customer}', [CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+            Route::post('customers/{customer}/reveal-license', [CustomerController::class, 'revealLicense'])->whereNumber('customer')->name('customers.reveal-license');
+
+            // Super Admin only: customer changes, admin accounts and the audit log.
+            Route::middleware('admin.role:super_admin')->group(function (): void {
+                Route::patch('customers/{customer}', [CustomerController::class, 'update'])->whereNumber('customer')->name('customers.update');
+                Route::post('customers/{customer}/block', [CustomerController::class, 'block'])->whereNumber('customer')->name('customers.block');
+                Route::post('customers/{customer}/unblock', [CustomerController::class, 'unblock'])->whereNumber('customer')->name('customers.unblock');
+                Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->whereNumber('customer')->name('customers.destroy');
+
+                Route::get('admins', [AdminAccountController::class, 'index'])->name('admins.index');
+                Route::post('admins', [AdminAccountController::class, 'store'])->name('admins.store');
+                Route::patch('admins/{account}', [AdminAccountController::class, 'update'])->whereNumber('account')->name('admins.update');
+                Route::delete('admins/{account}', [AdminAccountController::class, 'destroy'])->whereNumber('account')->name('admins.destroy');
+
+                Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+            });
         });
     });
 });

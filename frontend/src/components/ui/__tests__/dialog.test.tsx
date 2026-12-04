@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import {
   BottomSheetContent,
@@ -114,5 +115,33 @@ describe("BottomSheet", () => {
     expect(sheet.className).toContain("motion-reduce:data-[state=open]:animate-fade-in");
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+});
+
+function StateDialog() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Blokir</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent title="Blokir pelanggan?">
+          <Button onClick={() => setOpen(false)}>Batal</Button>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+describe("Dialog opened from state", () => {
+  it("returns focus to the button that opened it", async () => {
+    render(<StateDialog />);
+    const user = userEvent.setup();
+    const opener = screen.getByRole("button", { name: "Blokir" });
+
+    await user.click(opener);
+    expect(await screen.findByRole("dialog", { name: "Blokir pelanggan?" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(opener).toHaveFocus());
   });
 });

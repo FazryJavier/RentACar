@@ -107,13 +107,3 @@ export function activeMenuItem(pathname: string): AdminMenuItem | undefined {
       : pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
 }
-
-/** Modules that already have their own pages. */
-const BUILT_SECTIONS = ["bookings", "payments", "cars", "brands", "categories", "branches"];
-
-/** Module sections that exist as placeholder pages until their stories ship. */
-export const PLACEHOLDER_SECTIONS: Record<string, string> = Object.fromEntries(
-  ADMIN_MENU.filter((item) => item.href !== "/admin" && !BUILT_SECTIONS.includes(item.key)).map(
-    (item) => [item.href.replace("/admin/", ""), item.key],
-  ),
-);

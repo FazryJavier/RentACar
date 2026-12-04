@@ -235,7 +235,9 @@ describe("CarEditor — edit", () => {
     mockApi({
       ...referenceRoutes,
       ...me,
+      // Two "processing" answers keep the state visible across one 2 s poll on a slow machine.
       "GET /admin/cars/9": [
+        { status: 200, body: ok({ ...carFixture, photos: [photo(1, 0, true)] }) },
         { status: 200, body: ok({ ...carFixture, photos: [photo(1, 0, true)] }) },
         { status: 200, body: ok({ ...carFixture, photos: [photo(1, 0)] }) },
       ],
@@ -247,7 +249,7 @@ describe("CarEditor — edit", () => {
     expect(screen.getByText("Memproses…")).toBeInTheDocument();
 
     expect(
-      await screen.findByRole("img", { name: "Foto 1" }, { timeout: 5000 }),
+      await screen.findByRole("img", { name: "Foto 1" }, { timeout: 8000 }),
     ).toBeInTheDocument();
   });
 

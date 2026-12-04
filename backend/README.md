@@ -234,6 +234,25 @@ Guard `admin` (tabel `admins`) terpisah dari guard pelanggan `web`; password bro
 - **Balapan antar admin:** baris pemesanan lalu pembayaran dikunci (`SELECT … FOR UPDATE`); aksi yang kalah mendapat 409 `already_processed` atau `invalid_status_transition`.
 - Akses per cabang seperti modul lain (cabang lain → 404). Audit: `admin.payment.verified|rejected`, `admin.booking.started|completed|cancelled|rejected|license_revealed`.
 
+## Admin panel: pelanggan, akun admin, log audit
+
+| Endpoint (`/api/v1/admin`) | Akses | Keterangan |
+|---|---|---|
+| `GET /customers` | Semua admin | Daftar (`q` = nama, email, telepon; `filter[status]` = `active`/`blocked`; `sort` `name`/`created_at`/`last_login_at`, bawaan `-created_at`); telepon & SIM tersamar, `bookings_count` |
+| `GET /customers/{id}` | Semua admin | Detail (telepon lengkap, SIM tersamar, alasan blokir, `version`) + 50 pemesanan terakhir; Staf hanya melihat pemesanan cabangnya |
+| `POST /customers/{id}/reveal-license` | Semua admin | Nomor SIM lengkap (tidak di-cache, diaudit) |
+| `PATCH /customers/{id}` | Super Admin | Nama, email, telepon, alamat, SIM; wajib `version` (409 `version_conflict` bila basi) |
+| `POST /customers/{id}/block`, `POST /customers/{id}/unblock` | Super Admin | Blokir dengan `reason` 5–300 karakter; sesi "ingat saya" langsung tidak berlaku, pelanggan ditolak saat masuk |
+| `DELETE /customers/{id}` | Super Admin | Batalkan pemesanan yang menunggu, hapus lunak, lalu anonimkan; 409 `customer_has_active_bookings` bila masih ada pemesanan terkonfirmasi/berjalan |
+| `GET /admins`, `POST /admins`, `PATCH /admins/{id}`, `DELETE /admins/{id}` | Super Admin | Akun admin (`filter[role]`, `filter[branch_id]`, `filter[is_active]`); Staf wajib punya cabang, Super Admin tidak; kata sandi baru opsional saat ubah |
+| `GET /audit-logs` | Super Admin | Hanya baca, terbaru di atas (`filter[action]` = awalan, `filter[actor_type]`, `filter[admin_id]`, `filter[from]`/`filter[to]` tanggal WIB) |
+
+- **Penjaga akun admin:** tidak bisa menurunkan peran, menonaktifkan, atau menghapus akun sendiri (409 `self_modification`); minimal satu Super Admin aktif tetap ada (409 `last_super_admin`, dicek dengan kunci baris).
+- **Anonimisasi:** nama → `Pelanggan dihapus`, email → `deleted-{id}@invalid`, telepon → `-`, alamat & SIM dikosongkan, kata sandi diacak; salinan penyewa di pemesanan ikut dikosongkan, file bukti bayar dihapus setelah transaksi berhasil. Pemesanan dan pembayaran tetap ada untuk laporan.
+- `php artisan customers:anonymize {id}` — hapus & anonimkan satu pelanggan dari CLI (aman diulang; menolak pelanggan yang masih punya pemesanan aktif atau menunggu).
+- Log audit tidak pernah menampilkan nilai kata sandi, token, atau nomor SIM (nilainya diganti `•`).
+- Audit: `admin.customer.updated|blocked|unblocked|deleted|license_revealed`, `admin.admin.created|updated|deleted`, `system.customer.anonymized`.
+
 ## Seeding
 
 ```bash

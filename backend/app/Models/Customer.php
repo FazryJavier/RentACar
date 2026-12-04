@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\CustomerResetPassword;
+use Carbon\CarbonImmutable;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,19 @@ use Illuminate\Notifications\Notifiable;
 
 /**
  * Customer account (guard `web`, password broker `customers`).
+ *
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property string $phone
+ * @property string|null $address
+ * @property string|null $license_number
+ * @property bool $is_blocked
+ * @property string|null $blocked_reason
+ * @property CarbonImmutable|null $last_login_at
+ * @property int $version
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $deleted_at
  */
 class Customer extends Authenticatable
 {

@@ -27,7 +27,7 @@ final readonly class QuerySpec
      * @param  string  $defaultSort  A key of $sorts, optionally prefixed with "-".
      * @param  list<string>  $searchColumns  Columns matched case-insensitively by `q`.
      * @param  array<string, string|Closure>  $filters  Filter key => column, or callback `fn (Builder $query, mixed $value): void`.
-     * @param  list<string>  $tieBreakers  Columns ordered ascending after the requested sort (stable pages).
+     * @param  list<string>  $tieBreakers  Columns ordered after the requested sort (stable pages); ascending, or descending with a "-" prefix.
      */
     public function __construct(
         public string $audience = self::AUDIENCE_PUBLIC,
