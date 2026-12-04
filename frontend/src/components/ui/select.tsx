@@ -5,6 +5,7 @@ import { Select as SelectPrimitive } from "radix-ui";
 import { cn } from "@/lib/cn";
 import { controlVariants } from "./input";
 import { useFieldControl } from "./field";
+import { usePortalContainer } from "./portal-container";
 
 export type SelectOption = { value: string; label: string; disabled?: boolean };
 
@@ -35,6 +36,7 @@ export function Select({
   "aria-label": ariaLabel,
 }: SelectProps) {
   const field = useFieldControl();
+  const container = usePortalContainer();
 
   return (
     <SelectPrimitive.Root
@@ -58,7 +60,7 @@ export function Select({
           <ChevronDown aria-hidden="true" strokeWidth={1.75} className="text-text-muted size-5" />
         </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
-      <SelectPrimitive.Portal>
+      <SelectPrimitive.Portal container={container}>
         <SelectPrimitive.Content
           position="popper"
           sideOffset={4}

@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Ellipsis, Inbox, Plus, Search } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
 import { FormAlert } from "@/components/auth/form-alert";
 import { Button, EmptyState, Input, Pagination, Select, Skeleton } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -52,6 +52,8 @@ export type DataTableProps<T> = {
     setParams: (changes: Record<string, string | number | null>) => void;
   };
   searchLabel: string;
+  /** False for lists without free-text search (the search box is not shown). */
+  searchable?: boolean;
   filters?: ReactNode;
   createLabel?: string;
   onCreate?: () => void;
@@ -59,6 +61,8 @@ export type DataTableProps<T> = {
   rowName: (row: T) => string;
   onRowClick?: (row: T) => void;
   empty: { title: string; description: string };
+  /** Content of an extra full-width row under a row (e.g. expanded details), or null. */
+  renderExpanded?: (row: T) => ReactNode | null;
 };
 
 /** Server-paginated admin table: toolbar (search, filters, add), sortable headers, footer. */
@@ -66,6 +70,7 @@ export function DataTable<T>({
   columns,
   list,
   searchLabel,
+  searchable = true,
   filters,
   createLabel = "Tambah",
   onCreate,
@@ -73,6 +78,7 @@ export function DataTable<T>({
   rowName,
   onRowClick,
   empty,
+  renderExpanded,
 }: DataTableProps<T>) {
   const searchId = useId();
   const [search, setSearch] = useState(list.q);
@@ -81,12 +87,12 @@ export function DataTable<T>({
 
   // Debounced search; one-character terms are not sent (the API requires at least 2).
   useEffect(() => {
-    if (trimmed === list.q || tooShort) {
+    if (!searchable || trimmed === list.q || tooShort) {
       return;
     }
     const timer = window.setTimeout(() => list.setParams({ q: trimmed }), SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [trimmed, tooShort, list]);
+  }, [searchable, trimmed, tooShort, list]);
 
   const data = list.query.data?.data ?? [];
   const meta = list.query.data?.meta;
@@ -116,32 +122,34 @@ export function DataTable<T>({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-end">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <label htmlFor={searchId} className="text-body-sm text-text font-medium">
-            {searchLabel}
-          </label>
-          <div className="md:max-w-confirm relative">
-            <Search
-              aria-hidden="true"
-              strokeWidth={1.75}
-              className="text-text-subtle pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
-            />
-            <Input
-              id={searchId}
-              size="sm"
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-describedby={tooShort ? `${searchId}-hint` : undefined}
-              className="pl-10"
-            />
+        {searchable ? (
+          <div className="flex flex-1 flex-col gap-1.5">
+            <label htmlFor={searchId} className="text-body-sm text-text font-medium">
+              {searchLabel}
+            </label>
+            <div className="md:max-w-confirm relative">
+              <Search
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className="text-text-subtle pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2"
+              />
+              <Input
+                id={searchId}
+                size="sm"
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-describedby={tooShort ? `${searchId}-hint` : undefined}
+                className="pl-10"
+              />
+            </div>
+            {tooShort ? (
+              <p id={`${searchId}-hint`} className="text-caption text-text-subtle">
+                Minimal 2 karakter
+              </p>
+            ) : null}
           </div>
-          {tooShort ? (
-            <p id={`${searchId}-hint`} className="text-caption text-text-subtle">
-              Minimal 2 karakter
-            </p>
-          ) : null}
-        </div>
+        ) : null}
         {filters ? <div className="flex flex-wrap items-end gap-3">{filters}</div> : null}
         {onCreate ? (
           <Button size="sm" onClick={onCreate} className="md:ml-auto">
@@ -235,41 +243,55 @@ export function DataTable<T>({
                     ))}
                   </tr>
                 ))
-              : table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                    className={cn(
-                      "border-border hover:bg-accent-wash h-13 border-t",
-                      onRowClick ? "cursor-pointer" : null,
-                    )}
-                  >
-                    {row.getVisibleCells().map((cell) => {
-                      const meta = cell.column.columnDef.meta;
-                      return (
-                        <td
-                          key={cell.id}
-                          className={cn(
-                            "text-body-sm text-text px-4",
-                            meta?.align === "right" ? "tabular text-right" : null,
-                            meta?.sticky ? "bg-surface sticky left-0" : null,
-                          )}
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      );
-                    })}
-                    {rowActions ? (
-                      <td className="px-4 text-right" onClick={(event) => event.stopPropagation()}>
-                        <RowActionsMenu
-                          row={row.original}
-                          name={rowName(row.original)}
-                          actions={rowActions(row.original)}
-                        />
-                      </td>
-                    ) : null}
-                  </tr>
-                ))}
+              : table.getRowModel().rows.map((row) => {
+                  const expanded = renderExpanded?.(row.original) ?? null;
+                  return (
+                    <Fragment key={row.id}>
+                      <tr
+                        onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                        className={cn(
+                          "border-border hover:bg-accent-wash h-13 border-t",
+                          onRowClick ? "cursor-pointer" : null,
+                        )}
+                      >
+                        {row.getVisibleCells().map((cell) => {
+                          const meta = cell.column.columnDef.meta;
+                          return (
+                            <td
+                              key={cell.id}
+                              className={cn(
+                                "text-body-sm text-text px-4",
+                                meta?.align === "right" ? "tabular text-right" : null,
+                                meta?.sticky ? "bg-surface sticky left-0" : null,
+                              )}
+                            >
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </td>
+                          );
+                        })}
+                        {rowActions ? (
+                          <td
+                            className="px-4 text-right"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <RowActionsMenu
+                              row={row.original}
+                              name={rowName(row.original)}
+                              actions={rowActions(row.original)}
+                            />
+                          </td>
+                        ) : null}
+                      </tr>
+                      {expanded !== null ? (
+                        <tr className="bg-surface-muted">
+                          <td colSpan={columnCount} className="text-body-sm text-text px-4 py-3">
+                            {expanded}
+                          </td>
+                        </tr>
+                      ) : null}
+                    </Fragment>
+                  );
+                })}
           </tbody>
         </table>
         {showEmpty ? (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeMenuItem, menuFor, PLACEHOLDER_SECTIONS } from "./admin-menu";
+import { ADMIN_MENU, activeMenuItem, menuFor } from "./admin-menu";
 
 describe("admin menu", () => {
   it("keeps server order and ignores unknown keys", () => {
@@ -19,16 +19,18 @@ describe("admin menu", () => {
     expect(activeMenuItem(path)?.label).toBe(label);
   });
 
-  it("lists placeholder sections for every module", () => {
-    expect(PLACEHOLDER_SECTIONS).toMatchObject({
-      pelanggan: "customers",
-      "log-audit": "audit_logs",
-    });
-    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("cabang");
-    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("merek");
-    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("mobil");
-    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("pemesanan");
-    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("pembayaran");
-    expect(Object.keys(PLACEHOLDER_SECTIONS)).not.toContain("");
+  it("links every module to its own page", () => {
+    expect(ADMIN_MENU.map((item) => item.href)).toEqual([
+      "/admin",
+      "/admin/pemesanan",
+      "/admin/pembayaran",
+      "/admin/mobil",
+      "/admin/merek",
+      "/admin/kategori",
+      "/admin/cabang",
+      "/admin/pelanggan",
+      "/admin/admin",
+      "/admin/log-audit",
+    ]);
   });
 });

@@ -15,6 +15,7 @@ export {
   DialogContent,
   DialogFooter,
   DialogTrigger,
+  useReturnFocus,
 } from "./dialog";
 export type { BottomSheetContentProps, DialogContentProps } from "./dialog";
 export { EmptyState, Skeleton } from "./feedback";
@@ -30,6 +31,7 @@ export type { InputProps, TextareaProps } from "./input";
 export { Pagination, paginationItems } from "./pagination";
 export type { PaginationProps } from "./pagination";
 export { Popover, PopoverContent, PopoverTrigger } from "./popover";
+export { PortalContainerContext, usePortalContainer } from "./portal-container";
 export { RangeSlider } from "./range-slider";
 export type { RangeSliderProps } from "./range-slider";
 export { Select } from "./select";

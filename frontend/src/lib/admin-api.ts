@@ -317,9 +317,17 @@ export type AdminErrorKind =
   | { kind: "active-bookings"; message: string; bookings: BlockingBooking[] }
   | { kind: "conflict"; message: string }
   | { kind: "in-use"; message: string }
+  | { kind: "domain-conflict"; code: string; message: string }
   | { kind: "forbidden"; message: string }
   | { kind: "unauthenticated"; message: string }
   | { kind: "other"; message: string };
+
+/** 409 codes whose server message explains what to do (shown as is in the form or dialog). */
+export const DOMAIN_CONFLICT_CODES = [
+  "self_modification",
+  "last_super_admin",
+  "customer_has_active_bookings",
+];
 
 export const FORBIDDEN_MESSAGE = "Anda tidak memiliki akses untuk tindakan ini.";
 export const CONFLICT_MESSAGE = "Data sudah diubah admin lain.";
@@ -340,6 +348,9 @@ export function mapAdminError(error: unknown): AdminErrorKind {
   }
   if (error.status === 409 && code === "resource_in_use") {
     return { kind: "in-use", message: error.message };
+  }
+  if (error.status === 409 && code && DOMAIN_CONFLICT_CODES.includes(code)) {
+    return { kind: "domain-conflict", code, message: error.message };
   }
   if (error.status === 403) {
     return { kind: "forbidden", message: FORBIDDEN_MESSAGE };

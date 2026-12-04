@@ -3,6 +3,7 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentPropsWithRef } from "react";
 import { cn } from "@/lib/cn";
+import { usePortalContainer } from "./portal-container";
 
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
@@ -14,8 +15,9 @@ export function PopoverContent({
   collisionPadding = 8,
   ...props
 }: ComponentPropsWithRef<typeof PopoverPrimitive.Content>) {
+  const container = usePortalContainer();
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal container={container}>
       <PopoverPrimitive.Content
         {...props}
         align={align}

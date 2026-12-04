@@ -69,9 +69,10 @@ final readonly class CollectionQuery
             $query->orderBy($this->sortColumn, $this->sortDirection);
         }
 
-        foreach ($this->spec->tieBreakers as $column) {
+        foreach ($this->spec->tieBreakers as $tieBreaker) {
+            $column = ltrim($tieBreaker, '-');
             if ($column !== $this->sortColumn) {
-                $query->orderBy($column);
+                $query->orderBy($column, str_starts_with($tieBreaker, '-') ? 'desc' : 'asc');
             }
         }
 
