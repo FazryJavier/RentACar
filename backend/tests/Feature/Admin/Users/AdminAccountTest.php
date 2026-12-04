@@ -44,8 +44,10 @@ function adminAccountPatch(Browser $browser, Admin $admin, array $values): TestR
 
 describe('list', function () {
     it('lists admins with filters, branches and is_self, never secrets', function () {
+        // Fixed names and emails so the `q=andi` search cannot match a random Faker value.
+        $this->superAdmin->forceFill(['name' => 'Kepala Admin', 'email' => 'kepala@example.test'])->save();
         Admin::factory()->staff($this->branch)->create(['name' => 'Andi']);
-        Admin::factory()->staff($this->otherBranch)->create(['name' => 'Bima', 'is_active' => false]);
+        Admin::factory()->staff($this->otherBranch)->create(['name' => 'Bima', 'email' => 'bima@example.test', 'is_active' => false]);
         Admin::factory()->staff($this->branch)->create(['name' => 'Gone'])->delete();
 
         $all = $this->super->get('/api/v1/admin/admins')->assertOk();

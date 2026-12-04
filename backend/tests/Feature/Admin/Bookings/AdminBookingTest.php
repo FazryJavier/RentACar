@@ -53,7 +53,7 @@ function adminTestProof(Booking $booking, int $attempt = 1, string $mime = 'imag
 
 describe('list', function () {
     it('lists only the staff branch with flags, filters and search', function () {
-        $mine = adminTestBooking($this->branch, BookingStatus::PendingVerification, extra: ['renter_name' => 'Budi Santoso']);
+        $mine = adminTestBooking($this->branch, BookingStatus::PendingVerification, extra: ['renter_name' => 'Budi Wiradharmaputra']);
         adminTestProof($mine);
         $noShow = adminTestBooking($this->branch, BookingStatus::Confirmed, '2026-11-29T01:00:00Z');
         $overdue = adminTestBooking($this->branch, BookingStatus::Ongoing, '2026-11-28T01:00:00Z');
@@ -71,7 +71,7 @@ describe('list', function () {
         expect($this->staff->get('/api/v1/admin/bookings?filter[flag]=needs_action')->json('meta.total'))->toBe(3)
             ->and($this->staff->get('/api/v1/admin/bookings?filter[flag]=no_show')->json('data.*.code'))->toBe([$noShow->code])
             ->and($this->staff->get('/api/v1/admin/bookings?filter[status]=ongoing')->json('data.*.code'))->toBe([$overdue->code])
-            ->and($this->staff->get('/api/v1/admin/bookings?q=budi')->json('data.*.code'))->toBe([$mine->code])
+            ->and($this->staff->get('/api/v1/admin/bookings?q=wiradharma')->json('data.*.code'))->toBe([$mine->code])
             ->and($this->staff->get('/api/v1/admin/bookings?filter[pickup_from]=2026-12-03&filter[pickup_to]=2026-12-03')->json('data.*.code'))->toBe([$mine->code]);
     });
 
