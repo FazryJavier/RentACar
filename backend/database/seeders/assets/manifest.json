@@ -1,0 +1,244 @@
+{
+  "assets": [
+    {
+      "file": "photo-bmw-3-series.jpg",
+      "kind": "photo",
+      "car": "bmw-3-series",
+      "title": "BMW 3 Series",
+      "author": "Dinkun Chen",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BMW_3_SERIES_SEDAN_(G20)_China.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-daihatsu-xenia.jpg",
+      "kind": "photo",
+      "car": "daihatsu-xenia",
+      "title": "Daihatsu Xenia",
+      "author": "オーバードライブ83",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2022_Daihatsu_Xenia_1.3_R_W100RG_(20220506).jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-honda-brio.jpg",
+      "kind": "photo",
+      "car": "honda-brio",
+      "title": "Honda Brio",
+      "author": "Ethan Llamas",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Honda_Brio_DD1_1.2_V_Taffeta_White.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-honda-hr-v.jpg",
+      "kind": "photo",
+      "car": "honda-hr-v",
+      "title": "Honda HR-V",
+      "author": "Alexander Migl",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Honda_HR-V_Hybrid_DSC_7131.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-mitsubishi-pajero-sport.jpg",
+      "kind": "photo",
+      "car": "mitsubishi-pajero-sport",
+      "title": "Mitsubishi Pajero Sport",
+      "author": "Alexander Migl",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mitsubishi_Pajero_Sport_(3rd_generation)_1X7A0409.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-mitsubishi-xpander.jpg",
+      "kind": "photo",
+      "car": "mitsubishi-xpander",
+      "title": "Mitsubishi Xpander",
+      "author": "Bahnfrend",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mitsubishi_Xpander_Ultimate,_Surabaya,_2025_(01).jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-suzuki-ertiga.jpg",
+      "kind": "photo",
+      "car": "suzuki-ertiga",
+      "title": "Suzuki Ertiga",
+      "author": "Wilzz99",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2013_Suzuki_Ertiga_1.4_GX_wagon_(ZE81S;_01-20-2019),_South_Tangerang.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-toyota-agya.jpg",
+      "kind": "photo",
+      "car": "toyota-agya",
+      "title": "Toyota Agya",
+      "author": "オーバードライブ83",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2017_Toyota_Agya_1.2_G_B101RA_(20190515).jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-toyota-alphard.jpg",
+      "kind": "photo",
+      "car": "toyota-alphard",
+      "title": "Toyota Alphard",
+      "author": "TTTNIS",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2018-2023_Toyota_Alphard_X.jpg",
+      "license": "CC0-1.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-toyota-avanza.jpg",
+      "kind": "photo",
+      "car": "toyota-avanza",
+      "title": "Toyota Avanza",
+      "author": "オーバードライブ83",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Avanza_1.5_G_Toyota_Safety_Sense_W101RE_(20220403).jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-toyota-fortuner.jpg",
+      "kind": "photo",
+      "car": "toyota-fortuner",
+      "title": "Toyota Fortuner",
+      "author": "Ethan Llamas",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Toyota_Fortuner_LTD_4x2_20221019.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "photo-toyota-innova-zenix.jpg",
+      "kind": "photo",
+      "car": "toyota-innova-zenix",
+      "title": "Toyota Kijang Innova Zenix",
+      "author": "Andra Febrian",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Kijang_Innova_Zenix_V_(Indonesia)_front_view.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Resized to 1600 px wide"
+    },
+    {
+      "file": "condition-front-bumper.jpg",
+      "kind": "condition_photo",
+      "car": "toyota-fortuner",
+      "title": "Toyota Fortuner (detail bumper depan)",
+      "author": "Ethan Llamas",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Toyota_Fortuner_LTD_4x2_20221019.jpg",
+      "license": "CC-BY-SA-4.0",
+      "modified": "Cropped and resized from the original photo"
+    },
+    {
+      "file": "model-kenney-hatchback-sports.glb",
+      "kind": "model",
+      "car": "honda-brio",
+      "title": "Car Kit — hatchback-sports",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0",
+      "modified": "Texture embedded into the GLB binary chunk",
+      "camera": {
+        "position": [
+          3.2,
+          1.6,
+          4.2
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model-kenney-suv.glb",
+      "kind": "model",
+      "car": "toyota-fortuner",
+      "title": "Car Kit — suv",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0",
+      "modified": "Texture embedded into the GLB binary chunk",
+      "camera": {
+        "position": [
+          3.2,
+          1.6,
+          4.2
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model-kenney-van.glb",
+      "kind": "model",
+      "car": "toyota-alphard",
+      "title": "Car Kit — van",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0",
+      "modified": "Texture embedded into the GLB binary chunk",
+      "camera": {
+        "position": [
+          3.2,
+          1.6,
+          4.2
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model-kenney-sedan.glb",
+      "kind": "model",
+      "car": "bmw-3-series",
+      "title": "Car Kit — sedan",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0",
+      "modified": "Texture embedded into the GLB binary chunk",
+      "camera": {
+        "position": [
+          3.2,
+          1.6,
+          4.2
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model-kenney-suv-luxury.glb",
+      "kind": "model",
+      "car": "mitsubishi-pajero-sport",
+      "title": "Car Kit — suv-luxury",
+      "author": "Kenney",
+      "source_url": "https://kenney.nl/assets/car-kit",
+      "license": "CC0-1.0",
+      "modified": "Texture embedded into the GLB binary chunk",
+      "camera": {
+        "position": [
+          3.2,
+          1.6,
+          4.2
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    }
+  ]
+}

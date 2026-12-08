@@ -127,7 +127,8 @@ export function PrivacyView({ retentionDays }: { retentionDays: number | null })
 function CreditRow({ credit }: { credit: StaticCredit }) {
   return (
     <li>
-      <strong>{credit.name}</strong> — {credit.use}. Lisensi: {credit.license}.{" "}
+      <strong>{credit.name}</strong> — {credit.use}
+      {credit.author ? `, oleh ${credit.author}` : ""}. Lisensi: {credit.license}.{" "}
       <a href={credit.url} target="_blank" rel="noopener noreferrer" className={link}>
         Sumber<span className="sr-only"> {credit.name} (tab baru)</span>
       </a>
