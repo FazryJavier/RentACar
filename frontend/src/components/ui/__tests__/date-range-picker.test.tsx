@@ -1,7 +1,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DateRangePicker } from "@/components/ui";
+import { countClockReadsDuring } from "../../../../tests/unit/clock-guard";
 
 const originalTz = process.env.TZ;
 
@@ -156,5 +158,37 @@ describe("DateRangePicker initial value and disabled state", () => {
 
     expect(trigger).toBeDisabled();
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+});
+
+describe("DateRangePicker on the server", () => {
+  it("does not read the clock while closed, even without minDate or a value", () => {
+    const { result: html, clockReads } = countClockReadsDuring(() =>
+      renderToString(
+        <DateRangePicker openTime="07:00" closeTime="21:00" onChange={vi.fn()} disabled />,
+      ),
+    );
+
+    expect(clockReads).toBe(0);
+    expect(html).toContain("Pilih tanggal ambil &amp; kembali");
+  });
+
+  it("opens on the current WIB month when there is no minDate or value", async () => {
+    vi.setSystemTime(new Date("2026-12-09T03:00:00Z"));
+    const user = userEvent.setup();
+    renderPicker(vi.fn(), { minDate: undefined, maxDate: undefined, disabledDates: [] });
+
+    await user.click(screen.getByRole("button", { name: /Pilih tanggal/ }));
+
+    expect(await screen.findByRole("grid", { name: /Desember 2026/ })).toBeInTheDocument();
+  });
+
+  it("opens on the minDate month when there is no value", async () => {
+    const user = userEvent.setup();
+    renderPicker(vi.fn(), { minDate: "2027-01-05", maxDate: "2027-02-28", disabledDates: [] });
+
+    await user.click(screen.getByRole("button", { name: /Pilih tanggal/ }));
+
+    expect(await screen.findByRole("grid", { name: /Januari 2027/ })).toBeInTheDocument();
   });
 });

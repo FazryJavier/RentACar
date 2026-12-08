@@ -15,6 +15,26 @@ test.describe("home page", () => {
     await expect(page.getByRole("search", { name: "Cari mobil" })).toBeVisible();
   });
 
+  // Proves the fix only against a production build (`next build` + `next start`): the dev
+  // server always renders these boundaries on the server.
+  test("serves the hero and sections in the server HTML", async ({ request }) => {
+    const response = await request.get("/");
+    expect(response.ok()).toBe(true);
+    const html = await response.text();
+
+    expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*>[\s\S]*nyaman[\s\S]*<\/h1>/);
+    expect(html).toContain('role="search"');
+    // A `$RX(` call hands a boundary that failed on the server over to client rendering.
+    expect(html).not.toContain("$RX(");
+
+    const cars = await request.get("/api/v1/public/cars?per_page=1");
+    const hasCars = cars.ok() && (await cars.json()).data.length > 0;
+    if (hasCars) {
+      expect(html).toContain('id="popular-title"');
+    }
+  });
+
   test("search goes to the fleet page with the same parameters", async ({ page, request }) => {
     const branches = await request.get("/api/v1/public/branches");
     const list = branches.ok() ? (await branches.json()).data : [];

@@ -158,57 +158,13 @@ export function DateRangePicker({
           triggerRef.current?.focus();
         }}
       >
-        <DayPicker
-          mode="range"
-          timeZone={WIB_TIME_ZONE}
-          locale={idLocale}
+        <RangeCalendar
           selected={selected}
           onSelect={handleSelect}
-          disabled={isDisabled}
-          excludeDisabled
-          defaultMonth={dateKeyToNoon(state.from ?? minDate ?? toDateKey(new Date()))}
-          startMonth={minDate ? dateKeyToNoon(minDate) : undefined}
-          endMonth={maxDate ? dateKeyToNoon(maxDate) : undefined}
-          showOutsideDays={false}
-          components={{
-            Chevron: ({ orientation }) =>
-              orientation === "left" ? (
-                <ChevronLeft aria-hidden="true" strokeWidth={1.75} className="size-5" />
-              ) : (
-                <ChevronRight aria-hidden="true" strokeWidth={1.75} className="size-5" />
-              ),
-          }}
-          classNames={{
-            root: "relative",
-            months: "flex flex-col gap-4",
-            month: "flex flex-col gap-3",
-            month_caption: "flex h-10 items-center justify-center",
-            caption_label: "text-body-sm text-text font-semibold",
-            nav: "absolute inset-x-0 top-0 flex h-10 items-center justify-between",
-            button_previous:
-              "inline-flex size-10 items-center justify-center rounded-full text-text hover:bg-surface-muted focus-visible:focus-ring disabled:opacity-40",
-            button_next:
-              "inline-flex size-10 items-center justify-center rounded-full text-text hover:bg-surface-muted focus-visible:focus-ring disabled:opacity-40",
-            month_grid: "border-collapse",
-            weekdays: "flex",
-            weekday: "text-caption text-text-subtle size-11 text-center font-medium",
-            week: "flex",
-            day: "text-body-sm size-11 p-0 text-center",
-            day_button: cn(
-              "inline-flex size-11 items-center justify-center rounded-full text-text",
-              "hover:bg-surface-muted focus-visible:focus-ring",
-              "disabled:cursor-not-allowed disabled:text-text-subtle disabled:line-through disabled:hover:bg-transparent",
-            ),
-            today: "font-bold text-accent",
-            selected:
-              "[&>button]:bg-navy-900 [&>button]:text-text-on-dark [&>button]:hover:bg-navy-800",
-            range_middle:
-              "bg-accent-tint [&>button]:bg-transparent [&>button]:text-text [&>button]:hover:bg-accent-soft",
-            range_start: "rounded-l-full bg-accent-tint",
-            range_end: "rounded-r-full bg-accent-tint",
-            disabled: "",
-            outside: "text-text-subtle",
-          }}
+          isDisabled={isDisabled}
+          from={state.from}
+          minDate={minDate}
+          maxDate={maxDate}
         />
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="text-body-sm text-text flex flex-col gap-1.5 font-medium">
@@ -239,5 +195,81 @@ export function DateRangePicker({
         </div>
       </PopoverContent>
     </Popover>
+  );
+}
+
+/**
+ * The calendar inside the open popover. It is its own component so "today" (the fallback first
+ * month) is only read once the popover is open in the browser: reading the clock while the closed
+ * picker renders on the server would abort the static prerender of pages such as Beranda.
+ */
+function RangeCalendar({
+  selected,
+  onSelect,
+  isDisabled,
+  from,
+  minDate,
+  maxDate,
+}: {
+  selected: DateRange | undefined;
+  onSelect: (range: DateRange | undefined) => void;
+  isDisabled: (date: Date) => boolean;
+  from?: DateKey;
+  minDate?: DateKey;
+  maxDate?: DateKey;
+}) {
+  return (
+    <DayPicker
+      mode="range"
+      timeZone={WIB_TIME_ZONE}
+      locale={idLocale}
+      selected={selected}
+      onSelect={onSelect}
+      disabled={isDisabled}
+      excludeDisabled
+      defaultMonth={dateKeyToNoon(from ?? minDate ?? toDateKey(new Date()))}
+      startMonth={minDate ? dateKeyToNoon(minDate) : undefined}
+      endMonth={maxDate ? dateKeyToNoon(maxDate) : undefined}
+      showOutsideDays={false}
+      components={{
+        Chevron: ({ orientation }) =>
+          orientation === "left" ? (
+            <ChevronLeft aria-hidden="true" strokeWidth={1.75} className="size-5" />
+          ) : (
+            <ChevronRight aria-hidden="true" strokeWidth={1.75} className="size-5" />
+          ),
+      }}
+      classNames={{
+        root: "relative",
+        months: "flex flex-col gap-4",
+        month: "flex flex-col gap-3",
+        month_caption: "flex h-10 items-center justify-center",
+        caption_label: "text-body-sm text-text font-semibold",
+        nav: "absolute inset-x-0 top-0 flex h-10 items-center justify-between",
+        button_previous:
+          "inline-flex size-10 items-center justify-center rounded-full text-text hover:bg-surface-muted focus-visible:focus-ring disabled:opacity-40",
+        button_next:
+          "inline-flex size-10 items-center justify-center rounded-full text-text hover:bg-surface-muted focus-visible:focus-ring disabled:opacity-40",
+        month_grid: "border-collapse",
+        weekdays: "flex",
+        weekday: "text-caption text-text-subtle size-11 text-center font-medium",
+        week: "flex",
+        day: "text-body-sm size-11 p-0 text-center",
+        day_button: cn(
+          "inline-flex size-11 items-center justify-center rounded-full text-text",
+          "hover:bg-surface-muted focus-visible:focus-ring",
+          "disabled:cursor-not-allowed disabled:text-text-subtle disabled:line-through disabled:hover:bg-transparent",
+        ),
+        today: "font-bold text-accent",
+        selected:
+          "[&>button]:bg-navy-900 [&>button]:text-text-on-dark [&>button]:hover:bg-navy-800",
+        range_middle:
+          "bg-accent-tint [&>button]:bg-transparent [&>button]:text-text [&>button]:hover:bg-accent-soft",
+        range_start: "rounded-l-full bg-accent-tint",
+        range_end: "rounded-r-full bg-accent-tint",
+        disabled: "",
+        outside: "text-text-subtle",
+      }}
+    />
   );
 }
