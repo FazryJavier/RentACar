@@ -8,12 +8,14 @@ import { FleetPage } from "@/components/fleet/fleet-page";
 import { FleetSkeleton } from "@/components/fleet/fleet-skeleton";
 import { parseFleetParams, toApiQuery } from "@/lib/fleet-params";
 import { fetchPublicCars, fetchReferences, publicKeys } from "@/lib/public-api";
+import { publicMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicMetadata({
   title: "Armada — RentACar",
   description:
     "Cari mobil yang tersedia per cabang dan tanggal, lengkap dengan estimasi total harga.",
-};
+  path: "/armada",
+});
 
 const backendUrl = () => process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 

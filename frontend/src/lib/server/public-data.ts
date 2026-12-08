@@ -18,6 +18,7 @@ import {
   type PublicStats,
   type PublicTestimonial,
 } from "@/lib/public-api";
+import { collectCarSlugs, SITEMAP_PAGE_SIZE } from "@/lib/seo/sitemap-entries";
 
 /*
  * Cached server loaders for public data that is the same for every visitor. Each copy is kept
@@ -73,6 +74,15 @@ export async function getPopularCars(): Promise<PublicCarCard[] | null> {
   "use cache";
   cacheLife("minutes");
   return orNull(async () => (await fetchPublicCars("sort=popular&per_page=12", server())).data);
+}
+
+/** Slugs of every active car for the sitemap; stops early (keeping what it has) on an error. */
+export async function getSitemapCarSlugs(): Promise<string[]> {
+  "use cache";
+  cacheLife("minutes");
+  return collectCarSlugs((page) =>
+    fetchPublicCars(`per_page=${SITEMAP_PAGE_SIZE}&page=${page}`, server()),
+  );
 }
 
 export async function getBranches(): Promise<PublicBranch[] | null> {

@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import { AboutView } from "@/components/info/about-view";
 import { InfoSkeleton } from "@/components/info/info-skeleton";
 import { getBranches, getPopularCars, getStats } from "@/lib/server/public-data";
+import { publicMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicMetadata({
   title: "Tentang Kami — RentACar",
   description:
     "Cerita, visi, dan nilai layanan RentACar, proyek demo penyewaan mobil dengan model 3D dan catatan kondisi.",
-};
+  path: "/tentang-kami",
+});
 
 async function About() {
   const [popular, stats, branches] = await Promise.all([
