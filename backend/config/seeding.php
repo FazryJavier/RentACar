@@ -14,4 +14,7 @@ return [
 
     'demo_password' => env('SEED_DEMO_PASSWORD'),
 
+    // Folder with the demo assets and manifest.json (tests point this to small fixtures).
+    'demo_assets_path' => env('SEED_DEMO_ASSETS_PATH'),
+
 ];

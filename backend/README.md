@@ -262,6 +262,37 @@ php artisan db:seed     # aman diulang: hanya menambah yang belum ada, tidak per
 - `SettingsSeeder` — pengaturan default (tidak menimpa nilai yang sudah diubah).
 - `ReferenceSeeder` — kategori dan merek umum (berdasarkan `slug`).
 - `SuperAdminSeeder` — Super Admin pertama dari `SEED_SUPERADMIN_EMAIL` dan `SEED_SUPERADMIN_PASSWORD` di `.env` (gagal jika kosong; password tidak pernah ditampilkan).
+- `DemoDataSeeder` — data demo (lihat di bawah); dipanggil `DatabaseSeeder` hanya untuk `APP_ENV=local|demo` dengan tabel `cars` kosong, selain itu dilewati dengan satu baris pesan.
+
+### Data demo
+
+Prasyarat:
+
+- database **kosong** (belum ada mobil, termasuk yang sudah dihapus lunak) — sebaiknya database terpisah dari database pengembangan;
+- `APP_ENV=local` atau `demo`;
+- `SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_PASSWORD`, dan `SEED_DEMO_PASSWORD` terisi (seeder berhenti dengan error jika `SEED_DEMO_PASSWORD` kosong; nilainya tidak pernah ditampilkan atau dicatat);
+- ekstensi PHP GD (foto diproses menjadi WebP saat seeding, tanpa worker antrean).
+
+```bash
+php artisan migrate --seed
+```
+
+Isi (dibuat dalam satu transaksi; file yang sudah ditulis dihapus lagi jika gagal):
+
+- 3 cabang fiktif (Jakarta, Bandung, Surabaya) dan satu Staf per cabang;
+- 20 mobil dari semua kategori dengan foto; 5 di antaranya punya model 3D ilustrasi, penanda kondisi (semua tingkat keparahan, satu sudah diperbaiki, satu dengan foto), dan log inspeksi; satu mobil berstatus perawatan;
+- 11 pelanggan fiktif (satu diblokir);
+- 25 pemesanan di semua status, dengan riwayat status, pembayaran, bukti transfer contoh di disk privat, dan inspeksi; waktu dihitung relatif terhadap saat seeding;
+- 6 testimoni contoh (`is_demo = true`).
+
+Nama dan email dibuat Faker (`id_ID`) dengan seed tetap, jadi hasilnya sama di setiap database kosong. Akun demo (password = `SEED_DEMO_PASSWORD`):
+
+| Akun | Email |
+|---|---|
+| Pelanggan demo | `demo@example.test` |
+| Staf per cabang | `staf.jakarta@example.test`, `staf.bandung@example.test`, `staf.surabaya@example.test` |
+
+Aset ada di `database/seeders/assets/` dan tercatat di `manifest.json` (file, jenis, judul, pembuat, sumber, lisensi). Hanya lisensi CC0 / CC BY / CC BY-SA yang diterima; foto dari Wikimedia Commons dan model 3D dari Kenney Car Kit (CC0). Kreditnya tampil di halaman `/kredit`. Aset yang tidak boleh didistribusikan ulang bisa ditaruh di `database/seeders/assets/private/` (diabaikan git) dengan `manifest.json` sendiri; seeder tetap jalan tanpa folder itu. Lokasi aset bisa diganti lewat `SEED_DEMO_ASSETS_PATH`. Detail format ada di [`database/seeders/assets/README.md`](database/seeders/assets/README.md).
 
 ## Konfigurasi
 

@@ -1,0 +1,226 @@
+{
+  "assets": [
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "toyota-agya",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "daihatsu-xenia",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "honda-brio",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "toyota-avanza",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "suzuki-ertiga",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "mitsubishi-xpander",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "toyota-innova-zenix",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "toyota-fortuner",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "mitsubishi-pajero-sport",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "honda-hr-v",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "toyota-alphard",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "photo",
+      "car": "bmw-3-series",
+      "title": "Fixture photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "photo.jpg",
+      "kind": "condition_photo",
+      "car": "toyota-fortuner",
+      "title": "Fixture condition photo",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "model.glb",
+      "kind": "model",
+      "car": "honda-brio",
+      "title": "Fixture model",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0",
+      "camera": {
+        "position": [
+          3,
+          1.5,
+          4
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model.glb",
+      "kind": "model",
+      "car": "toyota-fortuner",
+      "title": "Fixture model",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0",
+      "camera": {
+        "position": [
+          3,
+          1.5,
+          4
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model.glb",
+      "kind": "model",
+      "car": "toyota-alphard",
+      "title": "Fixture model",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0",
+      "camera": {
+        "position": [
+          3,
+          1.5,
+          4
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model.glb",
+      "kind": "model",
+      "car": "bmw-3-series",
+      "title": "Fixture model",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0",
+      "camera": {
+        "position": [
+          3,
+          1.5,
+          4
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "file": "model.glb",
+      "kind": "model",
+      "car": "mitsubishi-pajero-sport",
+      "title": "Fixture model",
+      "author": "RentACar tests",
+      "source_url": "https://example.test/fixture",
+      "license": "CC0-1.0",
+      "camera": {
+        "position": [
+          3,
+          1.5,
+          4
+        ],
+        "target": [
+          0,
+          0.4,
+          0
+        ]
+      }
+    }
+  ]
+}

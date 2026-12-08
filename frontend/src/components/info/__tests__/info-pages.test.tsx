@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -9,6 +11,7 @@ import { filterFaq } from "@/components/info/faq-search";
 import { HowToRentView, rentalLimits } from "@/components/info/how-to-rent-view";
 import { CreditsView, PrivacyView, TermsView, termsBody } from "@/components/info/legal-views";
 import { Markdown, markdownHeadings, safeUrl } from "@/components/info/markdown";
+import { PHOTO_CREDITS } from "@/content/credits";
 import { FAQ_CATEGORIES, featuredFaq } from "@/content/faq";
 import type { PublicSettings } from "@/lib/public-api";
 
@@ -146,6 +149,33 @@ describe("credits page", () => {
     expect(list.getByText(/CC-BY 4.0/)).toBeInTheDocument();
     expect(list.getByText("Model ilustrasi")).toBeInTheDocument();
     expect(screen.getByText("OpenStreetMap", { selector: "strong" })).toBeInTheDocument();
+  });
+
+  it("lists demo photo credits with author and licence", () => {
+    render(<CreditsView credits={[]} />);
+    const avanza = PHOTO_CREDITS.find((credit) => credit.name === "Toyota Avanza");
+    expect(avanza).toBeDefined();
+    const item = screen.getByText("Toyota Avanza", { selector: "strong" }).closest("li");
+    expect(item).toHaveTextContent(`oleh ${avanza?.author}`);
+    expect(item).toHaveTextContent(`Lisensi: ${avanza?.license}`);
+    expect(within(item as HTMLElement).getByRole("link")).toHaveAttribute("href", avanza?.url);
+  });
+
+  it("credits every attribution-licensed demo photo in the backend manifest", () => {
+    const manifest = JSON.parse(
+      readFileSync(
+        resolve(process.cwd(), "../backend/database/seeders/assets/manifest.json"),
+        "utf-8",
+      ),
+    ) as { assets: { file: string; kind: string; license: string; source_url: string }[] };
+    const credited = new Set(PHOTO_CREDITS.map((credit) => credit.url));
+    const missing = manifest.assets
+      .filter((asset) => ["photo", "condition_photo"].includes(asset.kind))
+      .filter((asset) => asset.license !== "CC0-1.0")
+      .filter((asset) => !credited.has(asset.source_url))
+      .map((asset) => asset.file);
+
+    expect(missing).toEqual([]);
   });
 
   it("keeps the static credits when the model list is unavailable", () => {
