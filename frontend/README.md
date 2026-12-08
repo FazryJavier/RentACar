@@ -117,6 +117,19 @@ Halaman `/admin/merek`, `/admin/kategori`, `/admin/cabang` memakai pola bersama 
 - **Pelanggan, akun admin, log audit:** `/admin/pelanggan` (cari nama/email/telepon, filter status; telepon & SIM tersamar), `/admin/pelanggan/[id]` (data, "Tampilkan" nomor SIM, riwayat pemesanan; Super Admin: Ubah, Blokir dengan alasan, Aktifkan, Hapus — 409 "masih punya pemesanan" tetap di dialog), `/admin/admin` (Super Admin: tambah/ubah/hapus akun, cabang hanya untuk Staf, baris sendiri berlabel "Anda" tanpa ubah peran/status/hapus), `/admin/log-audit` (Super Admin: filter awalan aksi, admin, rentang tanggal; baris bisa dibuka untuk rincian perubahan "lama → baru"). Staf yang membuka halaman khusus Super Admin melihat "Khusus Super Admin". Komponen di `src/components/admin/users/`, klien di `src/lib/admin-users.ts`.
 - **Peta cabang:** `BranchMapPicker` memakai Leaflet langsung (tanpa `react-leaflet`), dimuat hanya di browser (`next/dynamic`, `ssr: false`) dengan tile OpenStreetMap + atribusi. Klik peta atau geser penanda mengisi latitude/longitude (6 desimal); input koordinat tetap bisa diketik (jalur keyboard). Staf hanya melihat panel detail cabang tanpa aksi ubah/hapus.
 
+## SEO
+
+- **Metadata:** setiap halaman publik memakai `publicMetadata()` (`src/lib/seo/metadata.ts`). Helper ini membuat title, description, URL canonical tanpa query string, Open Graph, dan Twitter card. `/armada` selalu ber-canonical `/armada`, apa pun filternya.
+- **Gambar OG default:** `/og/rentacar.png`, berukuran 1200×630, dibuat saat build dengan `next/og`. Halaman detail mobil memakai poster, lalu foto pertama, lalu gambar default.
+- **`/sitemap.xml`:** berisi 9 halaman publik statis dan semua mobil aktif dari `GET /public/cars` (48 per halaman, cache beberapa menit). Jika API gagal, sitemap tetap berisi halaman statis.
+- **`/robots.txt`:** hanya `NEXT_PUBLIC_ALLOW_INDEXING=true` yang membuka indeks. Dalam mode ini `/` diizinkan, `/admin/` dan `/dev/` ditolak, dan baris sitemap ditambahkan. Nilai lain menolak semua. Halaman pelanggan, login, admin, dan not-found selalu `noindex`.
+- **JSON-LD** (`src/lib/seo/structured-data.ts`, komponen `JsonLd` yang meng-escape `<`):
+    - `AutoRental` beserta cabangnya di Beranda dan Cabang;
+    - `Product` + `Offer` (harga per hari, IDR) di detail mobil.
+- **Lingkungan:**
+    - `NEXT_PUBLIC_SITE_URL` harus berisi origin publik situs (dipakai untuk canonical, OG, sitemap). Nilai yang bukan URL `http(s)` diganti `http://localhost:3000`.
+    - Nilai `NEXT_PUBLIC_*` ditanam saat build, jadi perubahan apa pun perlu build ulang.
+
 ## Penampil 3D (`CarViewer`)
 
 - `src/components/car-viewer/`: three.js + React Three Fiber + drei, dimuat hanya di browser (`next/dynamic`, `ssr: false`) dan hanya bila WebGL tersedia; selain itu tampil `fallback` (galeri/teks). Error saat memuat model juga jatuh ke `fallback`.
